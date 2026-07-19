@@ -14,10 +14,9 @@ return new class extends Migration
         Schema::create('news', function (Blueprint $table) {
             $table->id();
             $table->foreignId('country_id')
+                  ->nullable()
                   ->constrained('countries')
-                  ->cascadeOnUpdate()
-                  ->cascadeOnDelete();
-
+                  ->nullOnDelete();
             // Judul berita
             $table->string('title',255);
 
@@ -35,11 +34,15 @@ return new class extends Migration
 
             // Kategori (war, economy, politics, trade, etc)
             $table->string('category',50)->nullable();
+
+            // Sentiment
+            $table->string('sentiment',20)->nullable();
+            
              // URL berita
-            $table->string('url',255)->nullable();
+            $table->text('url')->nullable();
 
             // Gambar
-            $table->string('image_url',255)->nullable();
+            $table->text('image_url')->nullable();
 
             // Waktu publish
             $table->dateTime('published_at');

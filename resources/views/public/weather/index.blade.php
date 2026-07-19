@@ -1,0 +1,268 @@
+@extends('layouts.public')
+
+@section('title', 'Global Weather Monitoring')
+
+@push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <style>
+        #weather-map { height: 520px; width: 100%; border-radius: 0.75rem; }
+    </style>
+@endpush
+
+@section('content')
+
+{{-- ── Header ── --}}
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight text-white">Global Weather Monitoring</h1>
+        <p class="mt-1 text-sm text-slate-400">
+            {{ $coveredCount }} / {{ $totalCountries }} countries covered ·
+            Last synced: <span id="last-synced">{{ $lastSynced ? $lastSynced->diffForHumans() : 'never' }}</span>
+        </p>
+    </div>
+    <div class="flex items-center gap-3">
+        <button id="refresh-btn"
+                class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+            <span id="refresh-icon">🔄</span> Refresh
+        </button>
+    </div>
+</div>
+
+{{-- ── Stat cards ── --}}
+<div class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div class="rounded-xl border border-red-800/50 bg-slate-800 px-5 py-4">
+        <p class="text-2xl font-bold text-red-400" id="stat-storm">{{ $stats['storm'] }}</p>
+        <p class="mt-0.5 text-xs text-slate-400">Storm / High Risk</p>
+    </div>
+    <div class="rounded-xl border border-amber-800/50 bg-slate-800 px-5 py-4">
+        <p class="text-2xl font-bold text-amber-400" id="stat-moderate">{{ $stats['moderate'] }}</p>
+        <p class="mt-0.5 text-xs text-slate-400">Moderate Risk</p>
+    </div>
+    <div class="rounded-xl border border-emerald-800/50 bg-slate-800 px-5 py-4">
+        <p class="text-2xl font-bold text-emerald-400" id="stat-clear">{{ $stats['clear'] }}</p>
+        <p class="mt-0.5 text-xs text-slate-400">Clear / Low Risk</p>
+    </div>
+    <div class="rounded-xl border border-slate-700 bg-slate-800 px-5 py-4">
+        <p class="text-2xl font-bold text-slate-300" id="stat-total">{{ $coveredCount }}</p>
+        <p class="mt-0.5 text-xs text-slate-400">Countries with Data</p>
+    </div>
+</div>
+
+{{-- ── Map ── --}}
+<div class="mb-6 rounded-xl border border-slate-700 bg-slate-800 p-2 shadow-lg shadow-black/20">
+    <div id="weather-map"></div>
+</div>
+
+{{-- ── Legend ── --}}
+<div class="mb-6 flex flex-wrap items-center gap-5 text-xs text-slate-400">
+    <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-red-500"></span> Storm / High Risk (&gt;50%)</span>
+    <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-amber-400"></span> Moderate Risk (20–50%)</span>
+    <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-emerald-500"></span> Clear (&lt;20%)</span>
+    <span class="flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full bg-slate-600"></span> No Data</span>
+</div>
+
+{{-- ── Search / filter ── --}}
+<div class="mb-4 flex flex-wrap gap-3">
+    <input id="card-search" type="text" placeholder="Search country…"
+           class="flex-1 min-w-48 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none">
+    <select id="card-filter"
+            class="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+        <option value="">All conditions</option>
+        <option value="storm">⛈ Storm / High Risk</option>
+        <option value="moderate">🌧 Moderate Risk</option>
+        <option value="clear">🌤 Clear</option>
+    </select>
+    <span id="card-count" class="self-center text-xs text-slate-500"></span>
+</div>
+
+{{-- ── Country cards grid ── --}}
+<div id="weather-cards"
+     class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    @foreach($weatherRecords as $rec)
+        @php
+            $risk     = $rec->storm_risk;
+            $riskClass = $risk >= 50
+                ? 'border-red-800/50 text-red-400'
+                : ($risk >= 20 ? 'border-amber-700/50 text-amber-400' : 'border-slate-700 text-emerald-400');
+            $riskLabel = $risk >= 50 ? 'storm' : ($risk >= 20 ? 'moderate' : 'clear');
+            $icon = $risk >= 50 ? '⛈' : ($risk >= 20 ? '🌧' : ($rec->weather_status === 'Snow' ? '❄️' : '🌤'));
+        @endphp
+        <div class="weather-card rounded-xl border bg-slate-800 px-4 py-4 shadow-md transition hover:border-emerald-600/50"
+             data-name="{{ strtolower($rec->country?->name ?? '') }}"
+             data-risk="{{ $riskLabel }}"
+             data-country-id="{{ $rec->country_id }}">
+
+            <div class="mb-3 flex items-start justify-between">
+                <div class="flex items-center gap-2">
+                    @if($rec->country?->flag_url)
+                        <img src="{{ $rec->country->flag_url }}" class="h-5 w-7 rounded-sm object-cover" alt="">
+                    @endif
+                    <div>
+                        <p class="font-semibold text-white text-sm leading-tight">
+                            {{ $rec->country?->name ?? 'Unknown' }}
+                        </p>
+                        <p class="text-xs text-slate-500">{{ $rec->city }}</p>
+                    </div>
+                </div>
+                <span class="text-xl leading-none">{{ $icon }}</span>
+            </div>
+
+            <div class="mb-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                <div>
+                    <span class="text-slate-500">Temp</span>
+                    <span class="ml-1 font-semibold text-white">{{ number_format($rec->temperature, 1) }}°C</span>
+                </div>
+                <div>
+                    <span class="text-slate-500">Humidity</span>
+                    <span class="ml-1 font-semibold text-white">{{ $rec->humidity }}%</span>
+                </div>
+                <div>
+                    <span class="text-slate-500">Wind</span>
+                    <span class="ml-1 font-semibold text-white">{{ number_format($rec->wind_speed, 1) }} km/h</span>
+                </div>
+                <div>
+                    <span class="text-slate-500">Rain</span>
+                    <span class="ml-1 font-semibold text-white">{{ number_format($rec->rainfall, 1) }} mm</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-slate-700/60 pt-2">
+                <div>
+                    <p class="text-xs text-slate-400">{{ $rec->weather_status }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-bold {{ $riskClass }} leading-none">{{ $risk }}%</p>
+                    <p class="text-xs text-slate-500">storm risk</p>
+                </div>
+            </div>
+
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-700">
+                <div class="h-full rounded-full transition-all
+                    {{ $risk >= 50 ? 'bg-red-500' : ($risk >= 20 ? 'bg-amber-400' : 'bg-emerald-500') }}"
+                     style="width: {{ $risk }}%"></div>
+            </div>
+
+            <div class="mt-2 text-right text-xs text-slate-600">
+                {{ $rec->recorded_at?->diffForHumans() }}
+            </div>
+        </div>
+    @endforeach
+</div>
+
+@if($weatherRecords->isEmpty())
+    <div class="rounded-xl border border-slate-700 bg-slate-800 py-16 text-center text-slate-500">
+        No weather data yet. Run
+        <code class="text-slate-400 text-xs">php artisan countries:sync --weather</code>
+        to fetch data for all countries.
+    </div>
+@endif
+
+@endsection
+
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ── Leaflet map ────────────────────────────────────────────
+    var map = L.map('weather-map').setView([20, 0], 2);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        subdomains: 'abcd', maxZoom: 19
+    }).addTo(map);
+
+    var mapData = @json($mapData);
+    var layerGroup = L.layerGroup().addTo(map);
+
+    function renderMap(data) {
+        layerGroup.clearLayers();
+        data.forEach(function (d) {
+            if (d.lat === null || d.lng === null) return;
+            var color = d.storm_risk >= 50 ? '#ef4444'
+                      : d.storm_risk >= 20 ? '#fbbf24'
+                      : d.has_data         ? '#10b981'
+                      :                      '#475569';
+
+            L.circleMarker([d.lat, d.lng], {
+                color: color, fillColor: color,
+                fillOpacity: 0.65, radius: 7, weight: 1
+            }).addTo(layerGroup).bindPopup(
+                '<strong style="font-size:13px">' + d.name + '</strong><br>' +
+                (d.has_data
+                    ? 'Status: <b>' + d.status + '</b><br>' +
+                      'Temp: '   + (d.temp  !== null ? d.temp.toFixed(1)  + ' °C'    : 'N/A') + '<br>' +
+                      'Wind: '   + (d.wind  !== null ? d.wind.toFixed(1)  + ' km/h'  : 'N/A') + '<br>' +
+                      'Rain: '   + (d.rain  !== null ? d.rain.toFixed(1)  + ' mm'    : 'N/A') + '<br>' +
+                      'Storm risk: <b>' + d.storm_risk + '%</b><br>' +
+                      '<small>' + d.updated + '</small>'
+                    : '<i style="color:#94a3b8">No data</i>')
+            );
+        });
+    }
+
+    renderMap(mapData);
+
+    // ── Card search / filter ────────────────────────────────────
+    var cards = document.querySelectorAll('.weather-card');
+
+    function filterCards() {
+        var q      = document.getElementById('card-search').value.trim().toLowerCase();
+        var risk   = document.getElementById('card-filter').value;
+        var shown  = 0;
+        cards.forEach(function (card) {
+            var nameMatch = q === '' || card.dataset.name.includes(q);
+            var riskMatch = risk === '' || card.dataset.risk === risk;
+            var show      = nameMatch && riskMatch;
+            card.style.display = show ? '' : 'none';
+            if (show) shown++;
+        });
+        document.getElementById('card-count').textContent = shown + ' countries';
+    }
+
+    document.getElementById('card-search').addEventListener('input', filterCards);
+    document.getElementById('card-filter').addEventListener('change', filterCards);
+    filterCards();
+
+    // ── Auto-refresh every 2 minutes (pulls fresh data from API) ─
+    var refreshBtn  = document.getElementById('refresh-btn');
+    var refreshIcon = document.getElementById('refresh-icon');
+    var AUTO_REFRESH_MS = 2 * 60 * 1000; // 2 min polling
+
+    function fetchFreshData() {
+        refreshIcon.textContent = '⏳';
+        refreshBtn.disabled = true;
+
+        fetch('/api/weather/live')
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+                if (!json.success) return;
+
+                // Update stat cards
+                document.getElementById('stat-storm').textContent    = json.stats.storm;
+                document.getElementById('stat-moderate').textContent = json.stats.moderate;
+                document.getElementById('stat-clear').textContent    = json.stats.clear;
+                document.getElementById('stat-total').textContent    = json.stats.total;
+                document.getElementById('last-synced').textContent   = json.last_synced;
+
+                // Rebuild the Leaflet map with fresh coords
+                renderMap(json.map_data);
+            })
+            .catch(function () { /* silent */ })
+            .finally(function () {
+                refreshIcon.textContent = '🔄';
+                refreshBtn.disabled = false;
+            });
+    }
+
+    refreshBtn.addEventListener('click', function () {
+        fetchFreshData();
+        // Full page reload to update cards too
+        setTimeout(function () { window.location.reload(); }, 800);
+    });
+
+    // Auto-refresh map every 2 min without full reload (just stats + map)
+    setInterval(fetchFreshData, AUTO_REFRESH_MS);
+});
+</script>
+@endpush
