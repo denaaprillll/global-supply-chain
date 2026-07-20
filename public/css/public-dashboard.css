@@ -1,0 +1,190 @@
+/* ========================================
+   Public Dashboard Styles
+   ======================================== */
+
+/* Background dengan gradient kuning lembut */
+body.public-dashboard {
+    background: linear-gradient(135deg, #FEF7E6 0%, #FFFCF3 50%, #FFF9E6 100%);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Container untuk bunga decorative */
+.flower-decorations {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* Bunga kiri bawah */
+.flower-left {
+    position: absolute;
+    bottom: -50px;
+    left: -50px;
+    width: 400px;
+    height: 400px;
+    opacity: 0.6;
+    z-index: 0;
+}
+
+.flower-left img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: blur(0.5px) brightness(1.1);
+    mix-blend-mode: multiply;
+}
+
+/* Bunga kanan bawah */
+.flower-right {
+    position: absolute;
+    bottom: -50px;
+    right: -50px;
+    width: 400px;
+    height: 400px;
+    opacity: 0.6;
+    z-index: 0;
+}
+
+.flower-right img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: blur(0.5px) brightness(1.1);
+    mix-blend-mode: multiply;
+}
+
+/* Pastikan content berada di atas bunga */
+.dashboard-content {
+    position: relative;
+    z-index: 10;
+}
+
+/* Card styling untuk menyatu dengan background */
+.dashboard-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(245, 158, 11, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 
+                0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s ease;
+}
+
+.dashboard-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 
+                0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    transform: translateY(-2px);
+}
+
+/* Map container dengan background lebih solid */
+.map-container-wrapper {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    border: 1px solid rgba(245, 158, 11, 0.15);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+/* Top 10 list dengan background lebih solid */
+.top10-container-wrapper {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    border: 1px solid rgba(245, 158, 11, 0.15);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Stat cards dengan effect glass */
+.stat-card-glass {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.stat-card-glass:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(245, 158, 11, 0.4);
+    box-shadow: 0 8px 16px -4px rgba(245, 158, 11, 0.15);
+    transform: translateY(-3px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+    .flower-left,
+    .flower-right {
+        width: 300px;
+        height: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .flower-left {
+        width: 200px;
+        height: 200px;
+        bottom: -30px;
+        left: -30px;
+    }
+    
+    .flower-right {
+        width: 200px;
+        height: 200px;
+        bottom: -30px;
+        right: -30px;
+    }
+}
+
+@media (max-width: 640px) {
+    .flower-left,
+    .flower-right {
+        opacity: 0.4;
+        width: 150px;
+        height: 150px;
+    }
+    
+    .flower-left {
+        bottom: -20px;
+        left: -20px;
+    }
+    
+    .flower-right {
+        bottom: -20px;
+        right: -20px;
+    }
+}
+
+/* Header transparency untuk menyatu dengan background */
+.public-header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.15);
+}
+
+/* Animasi subtle untuk bunga */
+@keyframes float-subtle {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-10px) rotate(2deg);
+    }
+}
+
+.flower-left img,
+.flower-right img {
+    animation: float-subtle 8s ease-in-out infinite;
+}
+
+.flower-right img {
+    animation-delay: -4s;
+}
