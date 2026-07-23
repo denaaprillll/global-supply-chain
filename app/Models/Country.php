@@ -107,4 +107,23 @@ class Country extends Model
     {
         return $query->where('is_active', true);
     }
+
+    // ─── Accessors ────────────────────────────────────────────────
+
+    public function getFlagEmojiAttribute(): string
+    {
+        if (!$this->iso2) {
+            return '🌍';
+        }
+
+        // Convert ISO2 code to flag emoji
+        $iso2 = strtoupper($this->iso2);
+        $codePoints = [];
+        
+        for ($i = 0; $i < strlen($iso2); $i++) {
+            $codePoints[] = 127397 + ord($iso2[$i]);
+        }
+        
+        return implode('', array_map('chr', $codePoints));
+    }
 }

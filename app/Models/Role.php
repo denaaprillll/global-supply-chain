@@ -12,6 +12,13 @@ class Role extends Model
         'description',
     ];
 
+    // ─── Accessors ────────────────────────────────────────────
+
+    public function getNameAttribute()
+    {
+        return $this->role_name;
+    }
+
     // ─── Relationships ────────────────────────────────────────────
 
     public function users(): HasMany

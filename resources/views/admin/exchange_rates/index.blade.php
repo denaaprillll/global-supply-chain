@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Exchange Rates — Global Supply Chain')
 @section('page_title', 'Exchange Rates')

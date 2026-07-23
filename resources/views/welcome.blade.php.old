@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaisyRisk - Global Supply Chain Risk Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 -->
+    <link href="{{ asset('landing-page/css/bootstrap.min.css') }}" rel="stylesheet"/>
+    <!-- AOS Animate on Scroll -->
+    <link href="{{ asset('landing-page/css/aos.css') }}" rel="stylesheet"/>
+    <!-- Swiper -->
+    <link href="{{ asset('landing-page/css/swiper-bundle.min.css') }}" rel="stylesheet"/>
+    <!-- all min css -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/all.min.css') }}"/>
+    <!-- magnific CSS -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/magnific-popup.css') }}"/>
+    <!-- Style CSS -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/style.css') }}" />
+    
+    <style>
+        :root {
+            /* DaisyRisk Theme Colors */
+            --primary-yellow: #F4D03F;
+            --primary-orange: #F8B84E;
+            --primary-green: #7FB069;
+            --accent-daisy: #FEF7E0;
+            --text-dark: #2C3E50;
+            --text-navy: #34495E;
+            --text-gray: #6B7280;
+            --bg-cream: #FFFEF9;
+            --bg-light: #FDFCF9;
+            --border-light: #E8E5D8;
+            
+            /* Override template colors */
+            --pur: #F8B84E;
+            --tx: #2C3E50;
+            --tx2: #6B7280;
+            --tx3: #9CA3AF;
+            --bg: #FFFFFF;
+            --bg2: #FFFEF9;
+            --bg3: #FEF7E0;
+            --sf: #FFFFFF;
+            --bd: #E8E5D8;
+            --bd2: #E8E5D8;
+            --grad: linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFFEF9 50%, #FEF7E0 100%);
+        }
+        
+        .bgrd {
+            background: linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%) !important;
+            border-color: #F4D03F !important;
+            color: #2C3E50 !important;
+        }
+        
+        .bgrd:hover {
+            background: linear-gradient(135deg, #F8B84E 0%, #F4D03F 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(244, 208, 63, 0.3);
+        }
+        
+        .gt {
+            background: linear-gradient(135deg, #F4D03F 0%, #F8B84E 50%, #7FB069 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Daisy Flower Background */
+        body::before {
+            content: '🌼';
+            position: fixed;
+            font-size: 25rem;
+            opacity: 0.03;
+            top: 10%;
+            right: -10%;
+            z-index: 0;
+            pointer-events: none;
+            transform: rotate(-15deg);
+        }
+        
+        body::after {
+            content: '🌻';
+            position: fixed;
+            font-size: 20rem;
+            opacity: 0.03;
+            bottom: 5%;
+            left: -8%;
+            z-index: 0;
+            pointer-events: none;
+            transform: rotate(25deg);
+        }
+        
+        .logo-i {
+            background: linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%);
+            color: #2C3E50;
+        }
+        
+        .hbadge {
+            background: rgba(254, 247, 224, 0.8);
+            border: 1px solid rgba(248, 184, 78, 0.2);
+            color: #F8B84E;
+        }
+        
+        .bdot {
+            background: #7FB069;
+            box-shadow: 0 0 8px #7FB069;
+        }
+        
+        #landing {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- ======================== LANDING PAGE ======================== -->
+    <div id="landing">
+        <!-- NAVBAR -->
+        <nav id="nbar">
+            <div class="container">
+                <div class="d-flex align-items-center justify-content-between w-100">
+                    <a href="{{ route('welcome') }}" class="d-flex align-items-center gap-2" style="font-size:1.2rem;font-weight:700;color:var(--tx)">
+                        <div class="logo-i" style="font-size:1.4rem">🌼</div>
+                        <span>Daisy<span style="color:#F8B84E">Risk</span></span>
+                    </a>
+                    <div class="d-none d-lg-flex align-items-center gap-1 mx-auto">
+                        <a href="#features" class="nav-link">Features</a>
+                        <a href="#integrations" class="nav-link">Integrations</a>
+                        <a href="#pricing" class="nav-link">Pricing</a>
+                        <a href="{{ route('landing.about') }}" class="nav-link">About</a>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="boc d-flex align-items-center justify-content-center" id="thbtn" style="width:38px;height:38px;padding:0;border-radius:12px" aria-label="Toggle theme">
+                            <i class="fa-solid fa-sun" id="suni" style="display:none"></i>
+                            <i class="fa-solid fa-moon" id="mooni"></i>
+                        </button>
+                        <a href="{{ route('login') }}" class="boc px-3 py-2 d-none d-sm-flex align-items-center gap-1">
+                            <i class="fa-regular fa-user fa-sm"></i> Log in
+                        </a>
+                        <a href="{{ route('register') }}" class="bgrd btn px-3 py-2 d-none d-sm-flex align-items-center gap-1">
+                            Get Started <i class="fa-solid fa-arrow-right fa-sm"></i>
+                        </a>
+                        <button class="boc d-lg-none px-2 py-2" id="mbtog" style="border-radius:10px">
+                            <i class="fa-solid fa-bars" id="barIcon"></i>
+                            <i class="fa-solid fa-xmark" id="xIcon" style="display:none"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div id="mbmenu">
+            <a href="#features" class="nav-link d-block py-3 border-bottom" style="border-color:var(--bd)!important">Features</a>
+            <a href="#integrations" class="nav-link d-block py-3 border-bottom" style="border-color:var(--bd)!important">Integrations</a>
+            <a href="#pricing" class="nav-link d-block py-3 border-bottom" style="border-color:var(--bd)!important">Pricing</a>
+            <a href="{{ route('landing.about') }}" class="nav-link d-block py-3">About</a>
+            <div class="d-flex gap-2 mt-3">
+                <a href="{{ route('login') }}" class="boc flex-fill py-2 btn">Log in</a>
+                <a href="{{ route('register') }}" class="bgrd flex-fill py-2 btn">Get Started</a>
+            </div>
+        </div>
+        <!-- HERO -->
+        <section id="hero">
+            <div class="aur aur-a" style="top:-80px;left:-120px"></div>
+            <div class="aur aur-b" style="top:180px;right:-180px"></div>
+            <div class="aur aur-a" style="bottom:-80px;left:45%;transform:translateX(-50%);opacity:.4"></div>
+            <div class="container position-relative" style="z-index:2">
+                <div class="text-center">
+                    <div class="afu" style="animation-delay:.05s"><span class="hbadge"><span class="bdot"></span>🌍 Real-time Supply Chain Risk Intelligence</span></div>
+                    <h1 class="h1 afu" style="animation-delay:.12s">Pantau Risiko Global<br>dengan <span class="gt">Kecerdasan AI</span></h1>
+                    <p class="mx-auto afu" style="max-width:580px;font-size:clamp(.95rem,1.8vw,1.2rem);color:var(--tx2);margin-bottom:36px;animation-delay:.2s">Lacak risiko rantai pasok di seluruh negara dan pelabuhan dengan data real-time, pemantauan cuaca, dan skor risiko cerdas – semua dalam satu platform.</p>
+                    <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap afu" style="animation-delay:.28s">
+                        <a href="{{ route('register') }}" class="bgrd btn px-4 py-3 fs-6">🚀 Mulai Gratis Sekarang</a>
+                        <a href="{{ route('user.dashboard') }}" class="boc btn px-4 py-3 fs-6"><i class="fa-solid fa-gauge-high me-2" style="color:#F8B84E"></i>Lihat Dashboard</a>
+                    </div>
+                    <div class="mt-5 afu" style="animation-delay:.4s">
+                        <p style="font-size:.71rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px">🌼 Dipercaya oleh profesional supply chain</p>
+                        <div class="d-flex align-items-center justify-content-center gap-4 flex-wrap">
+                            <span class="tlog">Logistik</span><span class="tlog">Manufaktur</span><span class="tlog">Retail</span><span class="tlog">Transportasi</span><span class="tlog">E-commerce</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center mt-5">
+                    <div class="col-lg-11 adi">
+                        <div class="dwrap">
+                            <div class="dtbar"><span class="dd" style="background:#ff5f57"></span><span class="dd" style="background:#ffbd2e"></span><span class="dd" style="background:#28c840"></span><span class="ms-auto me-auto" style="font-size:.76rem;color:var(--tx3)">🌼 DaisyRisk Dashboard - Global Supply Chain</span></div>
+                            <div class="dgrid">
+                                <div class="dside">
+                                    <div style="font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);padding:0 10px 10px;font-weight:700">📊 Ringkasan</div>
+                                    <button class="dsi on"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
+                                    <button class="dsi"><i class="fa-solid fa-earth-americas"></i> Negara</button>
+                                    <button class="dsi"><i class="fa-solid fa-ship"></i> Pelabuhan</button>
+                                    <button class="dsi"><i class="fa-solid fa-cloud-sun"></i> Cuaca</button>
+                                    <button class="dsi"><i class="fa-solid fa-chart-line"></i> Analitik Risiko</button>
+                                </div>
+                                <div class="p-3">
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700" class="gt">145</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Negara Dipantau</div>
+                                                <div style="font-size:.67rem;color:#7FB069;font-weight:600"><i class="fa-solid fa-caret-up me-1"></i>Real-time</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700">1,248</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Pelabuhan Aktif</div>
+                                                <div style="font-size:.67rem;color:#7FB069;font-weight:600"><i class="fa-solid fa-caret-up me-1"></i>Data Live</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700">24/7</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Pemantauan</div>
+                                                <div style="font-size:.67rem;color:#F8B84E;font-weight:600"><i class="fa-solid fa-clock me-1"></i>Selalu Aktif</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700">98%</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Akurasi</div>
+                                                <div style="font-size:.67rem;color:#7FB069;font-weight:600"><i class="fa-solid fa-check me-1"></i>Terverifikasi</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-sm-7">
+                                            <div style="background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:14px">
+                                                <div style="font-size:.73rem;color:var(--tx3);margin-bottom:10px;font-weight:600"><i class="fa-solid fa-chart-bar me-1"></i>Tingkat Risiko – Tinjauan Global</div>
+                                                <div style="display:flex;align-items:flex-end;gap:5px;height:76px">
+                                                    <div class="bbar" style="height:35%"></div>
+                                                    <div class="bbar" style="height:52%"></div>
+                                                    <div class="bbar" style="height:45%"></div>
+                                                    <div class="bbar" style="height:68%"></div>
+                                                    <div class="bbar" style="height:53%"></div>
+                                                    <div class="bbar" style="height:75%"></div>
+                                                    <div class="bbar" style="height:58%"></div>
+                                                </div>
+                                                <div class="d-flex justify-content-between mt-2" style="font-size:.62rem;color:var(--tx3)"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-5">
+                                            <div style="background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:12px;height:100%;display:flex;flex-direction:column;gap:8px">
+                                                <div style="font-size:.71rem;color:var(--tx3);font-weight:600"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F8B84E;box-shadow:0 0 6px #F8B84E;margin-right:6px;animation:bpls 2s infinite"></span>🌼 Pembaruan Live</div>
+                                                <div class="cbbl cbai"><strong>Peringatan Cuaca:</strong> Badai terdeteksi di rute Pasifik</div>
+                                                <div class="cbbl cbai"><strong>Status Pelabuhan:</strong> Shanghai - Operasi normal</div>
+                                                <div style="display:flex;gap:4px;padding:8px 12px">
+                                                    <div class="tdot"></div>
+                                                    <div class="tdot" style="animation-delay:.15s"></div>
+                                                    <div class="tdot" style="animation-delay:.3s"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- SOCIAL PROOF -->
+        <section id="proof">
+            <div class="container">
+                <div class="row g-3 align-items-center text-center">
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">145+</div>
+                        <div class="plbl">🌍 Negara Dilacak</div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">1,248+</div>
+                        <div class="plbl">⚓ Pelabuhan Aktif</div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">24/7</div>
+                        <div class="plbl">🕐 Pemantauan Real-time</div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">99.9%</div>
+                        <div class="plbl">✅ Waktu Aktif</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- FEATURES -->
+        <section id="features" class="sp" style="background:var(--bg2)">
+            <div class="container">
+                <div class="text-center mb-5 rv">
+                    <span class="slbl">🌼 Fitur Unggulan</span>
+                    <h2 class="stitle">Semua yang Anda butuhkan untuk <span class="gt">intelijen rantai pasok</span></h2>
+                    <p class="ssub mx-auto">Alat pemantauan dan penilaian risiko komprehensif untuk operasi global.</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4 rv">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(248,184,78,.12);color:#F8B84E"><i class="fa-solid fa-earth-americas"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">🗺️ Peta Risiko Global</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Peta interaktif menampilkan tingkat risiko real-time di berbagai negara dan pelabuhan di seluruh dunia dengan skor bertenaga AI.</p>
+                            <span class="ftag" style="background:rgba(127,176,105,.12);color:#7FB069">Data Live</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.05s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(127,176,105,.12);color:#7FB069"><i class="fa-solid fa-cloud-sun"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">🌤️ Pemantauan Cuaca</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Lacak kondisi cuaca real-time di pelabuhan dan rute pelayaran penting untuk mengantisipasi gangguan.</p>
+                            <span class="ftag" style="background:rgba(248,184,78,.12);color:#F8B84E">Real-time API</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.1s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(244,208,63,.12);color:#F4D03F"><i class="fa-solid fa-chart-line"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">📊 Analitik Risiko</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Skor risiko komprehensif berdasarkan cuaca, ekonomi, mata uang, dan faktor geopolitik.</p>
+                            <span class="ftag" style="background:rgba(127,176,105,.12);color:#7FB069">Bertenaga AI</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.15s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(248,184,78,.12);color:#F8B84E"><i class="fa-solid fa-ship"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">⚓ Intelijen Pelabuhan</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Pantau status pelabuhan, kapasitas, dan kondisi operasional di lebih dari 1.248+ pelabuhan besar secara global.</p>
+                            <span class="ftag" style="background:rgba(244,208,63,.12);color:#F4D03F">1,248+ pelabuhan</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.2s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(127,176,105,.12);color:#7FB069"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">💹 Data Ekonomi</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Lacak indikator ekonomi, tingkat inflasi, dan nilai tukar mata uang yang berdampak pada rantai pasok.</p>
+                            <span class="ftag" style="background:rgba(248,184,78,.12);color:#F8B84E">Kurs Live</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.25s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(244,208,63,.12);color:#F4D03F"><i class="fa-solid fa-bell"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">🔔 Sistem Peringatan</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Terima notifikasi instan tentang perubahan kritis di negara, pelabuhan, atau tingkat risiko yang dipantau.</p>
+                            <span class="ftag" style="background:rgba(127,176,105,.12);color:#7FB069">Peringatan Instan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- HOW IT WORKS -->
+        <section id="how" class="sp" style="background:var(--bg3)">
+            <div class="container">
+                <div class="text-center mb-5 rv">
+                    <span class="slbl">🌼 Cara Kerja</span>
+                    <h2 class="stitle">Mulai pemantauan dalam <span class="gt">3 langkah sederhana</span></h2>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4 rv">
+                        <div class="gc p-4 h-100 text-center">
+                            <div class="hnum" style="background:linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%);color:#2C3E50">1</div>
+                            <h3 class="fs-5 fw-semibold mb-2">✍️ Buat Akun</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Daftar gratis dan dapatkan akses instan ke platform intelijen risiko global.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.1s">
+                        <div class="gc p-4 h-100 text-center">
+                            <div class="hnum" style="background:linear-gradient(135deg, #F8B84E 0%, #7FB069 100%);color:#2C3E50">2</div>
+                            <h3 class="fs-5 fw-semibold mb-2">🌍 Pilih Wilayah</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Pilih negara dan pelabuhan yang penting untuk rantai pasok Anda untuk pemantauan personal.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.2s">
+                        <div class="gc p-4 h-100 text-center">
+                            <div class="hnum" style="background:linear-gradient(135deg, #7FB069 0%, #F4D03F 100%);color:#2C3E50">3</div>
+                            <h3 class="fs-5 fw-semibold mb-2">📊 Pantau & Bertindak</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Lacak risiko real-time, terima peringatan, dan buat keputusan berdasarkan informasi untuk melindungi operasi Anda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- INTEGRATIONS -->
+        <section id="integrations" class="sp position-relative">
+            <div class="aur aur-b" style="top:50%;right:-200px;transform:translateY(-50%)"></div>
+            <div class="container position-relative" style="z-index:1">
+                <div class="text-center mb-5 rv">
+                    <span class="slbl">Data Sources</span>
+                    <h2 class="stitle">Powered by <span class="gt">reliable data</span></h2>
+                    <p class="ssub mx-auto">We integrate with trusted global data sources for accurate, real-time intelligence.</p>
+                </div>
+                <div class="row g-3 justify-content-center rv">
+                    <div class="col-6 col-md-4">
+                        <div class="gc p-4 text-center h-100">
+                            <div style="width:52px;height:52px;border-radius:14px;background:rgba(59,130,246,.12);display:flex;align-items-center;justify-content:center;margin:0 auto 14px"><i class="fa-solid fa-cloud-sun fa-xl" style="color:#60a5fa"></i></div>
+                            <div class="fw-semibold mb-1">Open-Meteo</div>
+                            <div style="font-size:.78rem;color:var(--tx3);margin-bottom:8px">Real-time weather data API</div>
+                            <span class="ftag"><i class="fa-solid fa-check me-1"></i>Connected</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="gc p-4 text-center h-100">
+                            <div style="width:52px;height:52px;border-radius:14px;background:rgba(52,211,153,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 14px"><i class="fa-solid fa-earth-americas fa-xl" style="color:#34d399"></i></div>
+                            <div class="fw-semibold mb-1">REST Countries</div>
+                            <div style="font-size:.78rem;color:var(--tx3);margin-bottom:8px">Country data & statistics</div>
+                            <span class="ftag"><i class="fa-solid fa-check me-1"></i>Connected</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="gc p-4 text-center h-100">
+                            <div style="width:52px;height:52px;border-radius:14px;background:rgba(245,158,11,.12);display:flex;align-items-center;justify-content:center;margin:0 auto 14px"><i class="fa-solid fa-money-bill-wave fa-xl" style="color:#fbbf24"></i></div>
+                            <div class="fw-semibold mb-1">Exchange Rate API</div>
+                            <div style="font-size:.78rem;color:var(--tx3);margin-bottom:8px">Live currency exchange rates</div>
+                            <span class="ftag"><i class="fa-solid fa-check me-1"></i>Connected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- PRICING -->
+        <section id="pricing" class="sp position-relative" style="background:var(--bg2)">
+            <div class="aur aur-a" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+            <div class="container position-relative" style="z-index:1">
+                <div class="text-center mb-5 rv">
+                    <span class="slbl">Pricing</span>
+                    <h2 class="stitle">Start <span class="gt">free today</span></h2>
+                    <p class="ssub mx-auto">Access powerful supply chain intelligence at no cost.</p>
+                </div>
+                <div class="row g-4 align-items-start justify-content-center rv">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="pcard pop h-100">
+                            <span class="pbadge"><i class="fa-solid fa-star me-1"></i>Free Forever</span>
+                            <div style="font-size:.82rem;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Standard</div>
+                            <div class="pamt mb-1"><sup>$</sup><span>0</span></div>
+                            <div style="font-size:.82rem;color:var(--tx3)" class="pper">forever free</div>
+                            <p style="font-size:.875rem;color:var(--tx2);margin:14px 0 20px;padding-bottom:20px;border-bottom:1px solid var(--bd)">Full access to global risk intelligence platform.</p>
+                            <div class="pfl"><span class="pchk"><i class="fa-solid fa-check"></i></span>145+ countries monitored</div>
+                            <div class="pfl"><span class="pchk"><i class="fa-solid fa-check"></i></span>1,248+ active ports</div>
+                            <div class="pfl"><span class="pchk"><i class="fa-solid fa-check"></i></span>Real-time weather data</div>
+                            <div class="pfl"><span class="pchk"><i class="fa-solid fa-check"></i></span>Risk scoring & analytics</div>
+                            <div class="pfl"><span class="pchk"><i class="fa-solid fa-check"></i></span>Interactive global map</div>
+                            <div class="pfl"><span class="pchk"><i class="fa-solid fa-check"></i></span>Economic indicators</div>
+                            <a href="{{ route('register') }}" class="bgrd btn w-100 py-3 mt-4">Get Started Free <i class="fa-solid fa-arrow-right ms-1 fa-sm"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- FINAL CTA -->
+        <section id="cta">
+            <div class="aur aur-a" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(139,92,246,.2),transparent 70%);pointer-events:none"></div>
+            <div class="container position-relative" style="z-index:2">
+                <div class="rv">
+                    <span class="hbadge mb-4 d-inline-flex"><span class="bdot"></span>Free forever � No credit card required</span>
+                    <h2 style="font-size:clamp(2rem,5vw,3.8rem);font-weight:700;letter-spacing:-.025em;line-height:1.1;margin-bottom:18px">Ready to secure your<br><span class="gt">supply chain?</span></h2>
+                    <p style="font-size:1.05rem;color:var(--tx2);max-width:500px;margin:0 auto 36px">Join supply chain professionals using our platform to monitor risks and make better decisions.</p>
+                    <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+                        <a href="{{ route('register') }}" class="bgrd btn px-4 py-3 fs-6">Start Free Today <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        <a href="{{ route('user.dashboard') }}" class="boc btn px-4 py-3 fs-6"><i class="fa-solid fa-gauge-high me-2"></i>View Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- FOOTER -->
+        <footer id="foot">
+            <div class="container">
+                <div class="row g-5 mb-5">
+                    <div class="col-lg-4">
+                        <a class="d-flex align-items-center gap-2 mb-3" href="{{ route('welcome') }}" style="font-size:1.15rem;font-weight:700;color:var(--tx)">
+                            <div class="logo-i"><i class="fa-solid fa-layer-group"></i></div>
+                            Global Supply Chain
+                        </a>
+                        <p style="font-size:.875rem;color:var(--tx3);line-height:1.65;max-width:280px">Real-time supply chain risk intelligence platform for global operations.</p>
+                    </div>
+                    <div class="col-6 col-md-2 fcol">
+                        <h5>Product</h5>
+                        <a href="#features">Features</a>
+                        <a href="{{ route('user.dashboard') }}">Dashboard</a>
+                        <a href="{{ route('landing.countries') }}">Countries</a>
+                        <a href="{{ route('landing.ports') }}">Ports</a>
+                    </div>
+                    <div class="col-6 col-md-2 fcol">
+                        <h5>Company</h5>
+                        <a href="{{ route('landing.about') }}">About</a>
+                        <a href="{{ route('landing.contact') }}">Contact</a>
+                    </div>
+                    <div class="col-6 col-md-2 fcol">
+                        <h5>Account</h5>
+                        <a href="{{ route('login') }}">Login</a>
+                        <a href="{{ route('register') }}">Register</a>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pt-4" style="border-top:1px solid var(--bd)">
+                    <p style="font-size:.8rem;color:var(--tx3);margin:0">© {{ date('Y') }} Global Supply Chain Risk Intelligence. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <!-- /landing -->
+    <!-- ======================== SCRIPTS ======================== -->
+    <!-- jQuery -->
+    <script src="{{ asset('landing-page/js/jquery-3.7.1.min.js') }}"></script>
+    <!-- Bootstrap 5 -->
+    <script src="{{ asset('landing-page/js/bootstrap.bundle.min.js') }}"></script>
+    <!-- AOS -->
+    <script src="{{ asset('landing-page/js/aos.js') }}"></script>
+    <!-- Chart.js -->
+    <script src="{{ asset('landing-page/js/chart.umd.min.js') }}"></script>
+    <!-- Magnific Popup -->
+    <script src="{{ asset('landing-page/js/jquery.magnific-popup.min.js') }}"></script>
+    <!-- Main js -->
+    <script src="{{ asset('landing-page/js/main.js') }}"></script>
+</body>
+</html>

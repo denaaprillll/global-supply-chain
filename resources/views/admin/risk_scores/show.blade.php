@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', ($country->name ?? 'Country') . ' — Risk Score')
 @section('page_title', ($country->name ?? 'Country') . ' — Risk Score')

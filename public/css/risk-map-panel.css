@@ -1,0 +1,353 @@
+/* Risk Map Panel System - Weather-style UX */
+
+/* Main Wrapper */
+.risk-map-panel-wrapper {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    width: 100%;
+    min-height: 700px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #EDE5C8;
+    box-shadow: 0 2px 18px rgba(212,160,23,0.07);
+    background: #fff;
+    position: relative;
+}
+
+/* Risk Panel - starts hidden (width 0), slides in from left */
+.risk-side-panel {
+    flex: 0 0 0px;
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    transition: flex-basis 300ms cubic-bezier(0.4,0,0.2,1),
+                width 300ms cubic-bezier(0.4,0,0.2,1);
+    background: #fff;
+    border-right: 0px solid #EDE5C8;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.risk-side-panel.open {
+    flex: 0 0 380px;
+    width: 380px;
+    border-right-width: 1px;
+}
+
+/* Panel inner - always 380px wide inside overflow:hidden wrapper */
+.risk-side-panel-inner {
+    width: 380px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 200ms ease 100ms, transform 200ms ease 100ms;
+}
+
+.risk-side-panel.open .risk-side-panel-inner {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Map section — shrinks when panel opens */
+.risk-map-section {
+    flex: 1 1 auto;
+    min-width: 0;
+    transition: flex-basis 300ms cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+}
+
+/* Panel Header */
+.rsp-header {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(254,243,199,0.7), #fff);
+    border-bottom: 1px solid #EDE5C8;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.rsp-flag {
+    width: 48px;
+    height: 32px;
+    border-radius: 6px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.rsp-country-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.rsp-country-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1A1A2E;
+    margin-bottom: 2px;
+}
+
+.rsp-country-region {
+    font-size: 13px;
+    color: #6B7280;
+}
+
+.rsp-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: none;
+    border: 1px solid #E5DCC8;
+    color: #9CA3AF;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+.rsp-close:hover {
+    background: #FEF2F2;
+    border-color: #FCA5A5;
+    color: #DC2626;
+}
+
+/* Risk Score Display */
+.rsp-risk-score {
+    padding: 24px;
+    text-align: center;
+    background: linear-gradient(135deg, #F8FAFC, #F1F5F9);
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.risk-score-value {
+    font-size: 48px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.risk-score-level {
+    font-size: 16px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.risk-level-low {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.risk-level-medium {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.risk-level-high {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+/* Panel Body */
+.rsp-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    background: #FAFAF8;
+}
+
+.rsp-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.rsp-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.rsp-body::-webkit-scrollbar-thumb {
+    background: rgba(212,160,23,0.2);
+    border-radius: 4px;
+}
+
+/* Risk Breakdown */
+.risk-breakdown {
+    margin-bottom: 24px;
+}
+
+.breakdown-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1A1A2E;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.breakdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #EDE5C8;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+}
+
+.breakdown-item:hover {
+    border-color: #F59E0B;
+    box-shadow: 0 2px 8px rgba(245,158,11,0.1);
+}
+
+.breakdown-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.breakdown-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1A1A2E;
+}
+
+.breakdown-bar {
+    width: 60px;
+    height: 6px;
+    background: #E5E7EB;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-left: 12px;
+}
+
+.breakdown-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+    border-radius: 3px;
+}
+
+/* Total Risk Item */
+.breakdown-total {
+    background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+    border-color: #F59E0B;
+    box-shadow: 0 4px 12px rgba(245,158,11,0.2);
+}
+
+/* Action Buttons */
+.rsp-actions {
+    padding: 20px 24px;
+    border-top: 1px solid #E2E8F0;
+    background: #fff;
+}
+
+.rsp-btn {
+    width: 100%;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.rsp-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.rsp-btn-primary {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: #fff;
+}
+
+.rsp-btn-primary:hover {
+    background: linear-gradient(135deg, #D97706, #B45309);
+}
+
+/* Placeholder */
+.rsp-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    color: #9CA3AF;
+    padding: 2rem 1rem;
+}
+
+.rsp-placeholder-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+/* Map Styling */
+.risk-map-container #riskMap {
+    height: 700px;
+    width: 100%;
+    border-radius: 0;
+    z-index: 1;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .risk-side-panel.open {
+        flex: 0 0 320px;
+        width: 320px;
+    }
+    .risk-side-panel-inner {
+        width: 320px;
+    }
+    .risk-map-container #riskMap {
+        height: 600px;
+    }
+    .risk-map-panel-wrapper {
+        min-height: 600px;
+    }
+}
+
+@media (max-width: 768px) {
+    .risk-map-panel-wrapper {
+        flex-direction: column;
+        border-radius: 14px;
+    }
+    .risk-map-container #riskMap {
+        height: 450px;
+    }
+    .risk-side-panel {
+        flex: 0 0 0px !important;
+        width: 100% !important;
+        border-right: none;
+        border-top: 1px solid #EDE5C8;
+        max-height: 0;
+        transition: max-height 300ms ease;
+    }
+    .risk-side-panel.open {
+        max-height: 500px;
+        flex: unset !important;
+    }
+    .risk-side-panel-inner {
+        width: 100%;
+    }
+}

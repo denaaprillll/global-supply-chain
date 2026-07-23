@@ -73,7 +73,6 @@ class CountryImportService
                 [
                     'name'      => $info['name'] ?? null,
                     'symbol'    => $info['symbol'] ?? null,
-                    'is_active' => true,
                 ]
             );
 

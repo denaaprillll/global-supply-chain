@@ -12,10 +12,10 @@ class WeatherService
     private const API_URL    = 'https://api.open-meteo.com/v1/forecast';
 
     /**
-     * How many countries to fetch in one HTTP pool batch.
-     * Open-Meteo is free, no rate limits — 50 concurrent requests is safe.
+     * Reduce chunk size to handle more reliable processing
+     * 20 concurrent requests should be safer
      */
-    private const CHUNK_SIZE = 50;
+    private const CHUNK_SIZE = 20;
 
     private const REQUEST_FIELDS = [
         'temperature_2m',
@@ -39,16 +39,33 @@ class WeatherService
             ->whereNotNull('longitude')
             ->get();
 
+        $totalCountries = $countries->count();
+        Log::info("WeatherService: Starting sync for {$totalCountries} countries");
+        
         $total   = 0;
         $failed  = 0;
+        $processed = 0;
 
-        foreach ($countries->chunk(self::CHUNK_SIZE) as $chunk) {
+        foreach ($countries->chunk(self::CHUNK_SIZE) as $chunkIndex => $chunk) {
+            $chunkNum = $chunkIndex + 1;
+            $chunkSize = $chunk->count();
+            
+            Log::info("WeatherService: Processing chunk {$chunkNum}, countries {$processed}-" . ($processed + $chunkSize - 1));
+            
             [$saved, $errors] = $this->processChunk($chunk);
             $total  += $saved;
             $failed += $errors;
+            $processed += $chunkSize;
+            
+            Log::info("WeatherService: Chunk {$chunkNum} completed. Saved: {$saved}, Failed: {$errors}. Progress: {$processed}/{$totalCountries}");
+            
+            // Small delay between chunks to prevent overwhelming the API
+            if ($chunkIndex < $countries->chunk(self::CHUNK_SIZE)->count() - 1) {
+                sleep(1);
+            }
         }
 
-        Log::info("WeatherService: synced {$total} records, {$failed} failed.");
+        Log::info("WeatherService: Sync completed. Total synced: {$total} records, {$failed} failed out of {$totalCountries} countries.");
 
         return $total;
     }
@@ -60,6 +77,8 @@ class WeatherService
     public function syncCountry(Country $country): bool
     {
         try {
+            Log::info("WeatherService: Syncing single country: {$country->name}");
+            
             $response = Http::timeout(30)->get(self::API_URL, [
                 'latitude'  => $country->latitude,
                 'longitude' => $country->longitude,
@@ -67,21 +86,23 @@ class WeatherService
             ]);
 
             if (! $response->successful()) {
+                Log::warning("WeatherService: HTTP {$response->status()} for single country [{$country->name}]");
                 return false;
             }
 
             $data = $response->json();
 
             if (! isset($data['current'])) {
+                Log::warning("WeatherService: No current data for single country [{$country->name}]");
                 return false;
             }
 
             $this->saveWeather($country, $data);
+            Log::info("WeatherService: Successfully synced single country: {$country->name}");
 
             return true;
         } catch (\Throwable $e) {
-            Log::warning("WeatherService::syncCountry failed [{$country->name}]: " . $e->getMessage());
-
+            Log::error("WeatherService::syncCountry failed [{$country->name}]: " . $e->getMessage());
             return false;
         }
     }
@@ -90,90 +111,94 @@ class WeatherService
 
     /**
      * Fire a concurrent HTTP pool for the chunk, then persist results.
+     * Improved error handling and timeout management.
      *
      * @param  \Illuminate\Support\Collection $chunk
      * @return array{int, int}  [$saved, $errors]
      */
     private function processChunk($chunk): array
     {
-        $responses = Http::pool(function ($pool) use ($chunk) {
-            $reqs = [];
+        try {
+            // First, try individual requests with shorter timeout for failed chunks
+            $saved  = 0;
+            $errors = 0;
 
+            // Process countries individually with more conservative approach
             foreach ($chunk as $country) {
-                $reqs[$country->id] = $pool
-                    ->timeout(60)
-                    ->get(self::API_URL, [
-                        'latitude'  => $country->latitude,
-                        'longitude' => $country->longitude,
-                        'current'   => implode(',', self::REQUEST_FIELDS),
-                    ]);
+                try {
+                    $response = Http::timeout(15)
+                        ->retry(1, 200) // 1 retry with 200ms delay
+                        ->get(self::API_URL, [
+                            'latitude'  => $country->latitude,
+                            'longitude' => $country->longitude,
+                            'current'   => implode(',', self::REQUEST_FIELDS),
+                        ]);
+
+                    if ($response->successful()) {
+                        $data = $response->json();
+
+                        if (isset($data['current'])) {
+                            $this->saveWeather($country, $data);
+                            $saved++;
+                            Log::debug("WeatherService: Successfully saved weather for [{$country->name}]");
+                        } else {
+                            Log::warning("WeatherService: No current weather data for [{$country->name}]");
+                            $errors++;
+                        }
+                    } else {
+                        Log::warning("WeatherService: HTTP {$response->status()} for [{$country->name}]");
+                        $errors++;
+                    }
+
+                    // Small delay between individual requests
+                    usleep(100000); // 100ms delay
+
+                } catch (\Throwable $e) {
+                    Log::error("WeatherService: Exception processing country [{$country->name}]: " . $e->getMessage());
+                    $errors++;
+                }
             }
 
-            return $reqs;
-        });
-
-        $saved  = 0;
-        $errors = 0;
-
-        foreach ($chunk as $country) {
-            try {
-                $response = $responses[$country->id] ?? null;
-
-                if ($response === null || $response instanceof \Throwable) {
-                    Log::warning("WeatherService: no response for [{$country->name}]");
-                    $errors++;
-                    continue;
-                }
-
-                if (! $response->successful()) {
-                    Log::warning("WeatherService: HTTP {$response->status()} for [{$country->name}]");
-                    $errors++;
-                    continue;
-                }
-
-                $data = $response->json();
-
-                if (! isset($data['current'])) {
-                    $errors++;
-                    continue;
-                }
-
-                $this->saveWeather($country, $data);
-                $saved++;
-
-            } catch (\Throwable $e) {
-                Log::error("WeatherService: exception for [{$country->name}]: " . $e->getMessage());
-                $errors++;
-            }
+            return [$saved, $errors];
+            
+        } catch (\Throwable $e) {
+            Log::error("WeatherService: Critical error processing chunk: " . $e->getMessage());
+            return [0, $chunk->count()]; // Mark entire chunk as failed
         }
-
-        return [$saved, $errors];
     }
 
     private function saveWeather(Country $country, array $data): void
     {
-        $current = $data['current'];
+        try {
+            $current = $data['current'];
 
-        WeatherRecord::updateOrCreate(
-            [
-                'country_id'  => $country->id,
-                'recorded_at' => $current['time'],
-            ],
-            [
-                'city'                => $country->capital ?? $country->name,
-                'timezone'            => $data['timezone'] ?? null,
-                'temperature'         => $current['temperature_2m']        ?? null,
-                'rainfall'            => $current['precipitation']          ?? null,
-                'wind_speed'          => $current['wind_speed_10m']         ?? null,
-                'humidity'            => $current['relative_humidity_2m']   ?? null,
-                'pressure'            => $current['pressure_msl']           ?? null,
-                'weather_code'        => $current['weather_code']           ?? null,
-                'storm_risk'          => $this->calculateStormRisk($current),
-                'weather_status'      => $this->weatherStatus((int) ($current['weather_code'] ?? 0)),
-                'weather_description' => $this->weatherDescription((int) ($current['weather_code'] ?? 0)),
-                'source'              => 'Open-Meteo',
-            ]
-        );
+            WeatherRecord::updateOrCreate(
+                [
+                    'country_id'  => $country->id,
+                    'recorded_at' => $current['time'],
+                ],
+                [
+                    'city'                => $country->capital ?? $country->name,
+                    'timezone'            => $data['timezone'] ?? null,
+                    'temperature'         => $current['temperature_2m']        ?? null,
+                    'rainfall'            => $current['precipitation']          ?? null,
+                    'wind_speed'          => $current['wind_speed_10m']         ?? null,
+                    'humidity'            => $current['relative_humidity_2m']   ?? null,
+                    'pressure'            => $current['pressure_msl']           ?? null,
+                    'weather_code'        => $current['weather_code']           ?? null,
+                    'storm_risk'          => $this->calculateStormRisk($current),
+                    'weather_status'      => $this->weatherStatus((int) ($current['weather_code'] ?? 0)),
+                    'weather_description' => $this->weatherDescription((int) ($current['weather_code'] ?? 0)),
+                    'source'              => 'Open-Meteo',
+                ]
+            );
+            
+            Log::debug("WeatherService: Saved weather data for [{$country->name}]");
+            
+        } catch (\Throwable $e) {
+            Log::error("WeatherService: Failed to save weather data for [{$country->name}]: " . $e->getMessage());
+            throw $e; // Re-throw to be caught by caller
+        }
     }
 
     private function calculateStormRisk(array $current): int

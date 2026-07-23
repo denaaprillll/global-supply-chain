@@ -47,6 +47,7 @@ class EconomyService
 
     public function sync($output = null): int
     {
+        $startTime = microtime(true);
         $this->output = $output;
         
         $countries = Country::active()
@@ -61,7 +62,7 @@ class EconomyService
         }
 
         $totalCountries = $countries->count();
-        $this->writeLine("  → Found {$totalCountries} countries to process.");
+        $this->writeLine("  → Processing {$totalCountries} countries...");
 
         // Uppercase ISO3 → country_id map
         $iso3Map = $countries
@@ -82,7 +83,7 @@ class EconomyService
             $rows = $this->fetchIndicator($code, array_keys($iso3Map));
             
             $rowCount = count($rows);
-            $this->writeLine("    ✓ Received {$rowCount} data points for {$column}");
+            $this->writeLine("    ✓ Received {$rowCount} data points");
 
             foreach ($rows as $row) {
                 $iso3  = strtoupper($row['countryiso3code'] ?? '');
@@ -127,19 +128,22 @@ class EconomyService
             $saved++;
         }
 
-        Log::info("EconomyService: upserted {$saved} economy records.");
+        $duration = round(microtime(true) - $startTime, 2);
+        $this->writeLine("  ✓ Saved: {$saved} records");
+        $this->writeLine("  ⏱ Duration: {$duration}s");
+
+        Log::info("EconomyService: upserted {$saved} economy records in {$duration}s.");
 
         return $saved;
     }
 
     private function writeLine(string $message): void
     {
-        // Output langsung ke console
-        echo $message . PHP_EOL;
-        
-        // Dan juga ke output jika tersedia
+        // Only use output if available, otherwise echo
         if ($this->output && method_exists($this->output, 'writeln')) {
             $this->output->writeln($message);
+        } else {
+            echo $message . PHP_EOL;
         }
     }
 

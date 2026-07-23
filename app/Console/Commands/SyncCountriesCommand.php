@@ -130,12 +130,18 @@ class SyncCountriesCommand extends Command
 
     private function step(string $label, callable $callback): void
     {
-        $this->info("{$label}...");
+        $this->info('');
+        $this->info("═══ {$label} ═══");
+        
+        $startTime = microtime(true);
 
         try {
             $callback();
+            $duration = round(microtime(true) - $startTime, 2);
+            $this->line("  ✓ Completed in {$duration}s");
         } catch (Throwable $e) {
-            $this->error("  ✗ {$label} failed: " . $e->getMessage());
+            $duration = round(microtime(true) - $startTime, 2);
+            $this->error("  ✗ Failed after {$duration}s: " . $e->getMessage());
             Log::error("SyncCountriesCommand step failed: {$label}", [
                 'message' => $e->getMessage(),
                 'trace'   => $e->getTraceAsString(),

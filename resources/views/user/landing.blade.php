@@ -1,16 +1,10 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DaisyRisk - Global Supply Chain Risk Intelligence</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
-    <style>
+@extends('layouts.public')
+
+@section('title', 'Live Dashboard — DaisyRisk Global Supply Chain Risk Intelligence')
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
         * {
             margin: 0;
             padding: 0;
@@ -19,16 +13,192 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(180deg, #FEF7E6 0%, #FFFCF3 100%);
+            background: radial-gradient(circle at top center, #FFFFFF 0%, #FFF8EA 100%);
             color: #1F2937;
             line-height: 1.5;
             min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Risk Map Panel System for Public Dashboard */
+        .public-risk-map-wrapper {
+            display: flex;
+            gap: 0;
+            align-items: stretch;
+            width: 100%;
+            min-height: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Public Risk Panel - slides from left */
+        .public-risk-panel {
+            flex: 0 0 0px;
+            width: 0;
+            min-width: 0;
+            overflow: hidden;
+            transition: flex-basis 300ms cubic-bezier(0.4,0,0.2,1),
+                        width 300ms cubic-bezier(0.4,0,0.2,1);
+            background: #fff;
+            border-right: 0px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .public-risk-panel.open {
+            flex: 0 0 320px;
+            width: 320px;
+            border-right-width: 1px;
+        }
+
+        .public-risk-panel-inner {
+            width: 320px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 200ms ease 100ms, transform 200ms ease 100ms;
+        }
+
+        .public-risk-panel.open .public-risk-panel-inner {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .public-map-section {
+            flex: 1 1 auto;
+            min-width: 0;
+            transition: flex-basis 300ms cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+        }
+
+        /* Public Panel Styling */
+        .prp-header {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #F8FAFC, #F1F5F9);
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .prp-flag {
+            width: 40px;
+            height: 28px;
+            border-radius: 4px;
+            object-fit: cover;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .prp-country-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .prp-country-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 2px;
+        }
+
+        .prp-country-region {
+            font-size: 12px;
+            color: #6B7280;
+        }
+
+        .prp-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: none;
+            border: 1px solid #E5E7EB;
+            color: #9CA3AF;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .prp-close:hover {
+            background: #FEF2F2;
+            border-color: #FCA5A5;
+            color: #DC2626;
+        }
+
+        .prp-risk-score {
+            padding: 20px;
+            text-align: center;
+            background: #F9FAFB;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .prp-risk-value {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .prp-risk-level {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 16px;
+            display: inline-block;
+        }
+
+        .prp-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            background: #FAFAFA;
+        }
+
+        .prp-breakdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+
+        .prp-breakdown-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .prp-breakdown-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1F2937;
+        }
+
+        .prp-breakdown-total {
+            background: #FEF3C7;
+            border-color: #F59E0B;
         }
 
         .container {
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 24px;
+            position: relative;
+            z-index: 10;
         }
 
         /* Header */
@@ -145,11 +315,15 @@
         }
 
         .stat-card {
-            background: white;
-            border-radius: 16px;
-            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
             border-top: 4px solid;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            position: relative;
+            z-index: 10;
         }
 
         .stat-card.yellow { border-top-color: #F59E0B; }
@@ -203,10 +377,14 @@
         }
 
         .map-container {
-            background: white;
-            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
             padding: 24px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            position: relative;
+            z-index: 10;
         }
 
         .map-header {
@@ -271,10 +449,14 @@
 
         /* Top 10 List */
         .top10-container {
-            background: white;
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            position: relative;
+            z-index: 10;
         }
 
         .top10-header {
@@ -357,20 +539,36 @@
             position: fixed;
             pointer-events: none;
             z-index: 0;
+            user-select: none;
         }
 
         .flower-left {
-            bottom: 0;
-            left: 0;
-            width: 150px;
+            bottom: -150px;
+            left: -150px;
+            width: 380px;
             height: auto;
+            opacity: 0.07;
         }
 
         .flower-right {
-            bottom: 0;
-            right: 0;
-            width: 150px;
+            bottom: -100px;
+            right: -100px;
+            width: 300px;
             height: auto;
+            opacity: 0.05;
+        }
+
+        @media (max-width: 1024px) {
+            .flower-left {
+                width: 300px;
+                bottom: -100px;
+                left: -100px;
+            }
+            .flower-right {
+                width: 250px;
+                bottom: -80px;
+                right: -80px;
+            }
         }
 
         @media (max-width: 768px) {
@@ -382,8 +580,15 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .flower-left, .flower-right {
-                width: 100px;
+            .flower-left {
+                width: 220px;
+                bottom: -70px;
+                left: -70px;
+            }
+            .flower-right {
+                width: 180px;
+                bottom: -50px;
+                right: -50px;
             }
         }
     </style>
@@ -512,7 +717,17 @@
                                         {{ $risk->risk_level }}
                                     </span>
                                 </div>
-                                <div class="top10-score">{{ number_format($risk->total_score, 1) }}</div>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <div class="top10-score">{{ number_format($risk->total_score, 1) }}</div>
+                                    @if($risk->country?->iso2)
+                                    <a href="{{ route('login') }}?redirect={{ urlencode(route('user.countries.show', $risk->country->iso2)) }}" 
+                                       style="padding: 4px 8px; background: #F59E0B; color: white; text-decoration: none; border-radius: 4px; font-size: 11px; font-weight: 600; transition: background 0.2s;"
+                                       onmouseover="this.style.background='#D97706'" onmouseout="this.style.background='#F59E0B'"
+                                       title="Login untuk melihat detail negara {{ $risk->country->name }}">
+                                        View
+                                    </a>
+                                    @endif
+                                </div>
                             </div>
                         @empty
                             <p style="text-align: center; color: #9CA3AF; font-size: 14px;">No data available</p>

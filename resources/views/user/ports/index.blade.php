@@ -10,31 +10,6 @@
 <link rel="stylesheet" href="{{ asset('css/ports-enhanced.css') }}">
 
 <style>
-    /* Override widget-body untuk port map - REMOVE SCROLLBAR */
-    .port-map-container .widget-body {
-        padding: 0 !important;
-        max-height: none !important;
-        overflow: visible !important;
-        overflow-y: visible !important;
-        position: relative;
-    }
-    
-    /* Responsive Port Map Heights */
-    #port-map { 
-        width: 100%; 
-        border-radius: 12px; 
-        z-index: 1;
-        height: 800px;
-    }
-    
-    @media (max-width: 1024px) {
-        #port-map { height: 600px; }
-    }
-    
-    @media (max-width: 768px) {
-        #port-map { height: 450px; }
-    }
-
     /* Marker cluster styling */
     .marker-cluster {
         background-color: rgba(245, 158, 11, 0.8);
@@ -59,6 +34,281 @@
     .marker-cluster-small { width: 30px; height: 30px; }
     .marker-cluster-medium { width: 40px; height: 40px; }
     .marker-cluster-large { width: 50px; height: 50px; }
+
+    @keyframes pspFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Map + Panel Wrapper — Weather-style inline flex layout ───── */
+    .map-panel-wrapper {
+        display: flex;
+        gap: 0;
+        align-items: stretch;
+        width: 100%;
+        min-height: 700px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid #EDE5C8;
+        box-shadow: 0 2px 18px rgba(212,160,23,0.07);
+        background: #fff;
+        position: relative;
+    }
+
+    /* Map section — shrinks when panel opens */
+    .map-section {
+        flex: 1 1 auto;
+        min-width: 0;
+        transition: flex-basis 320ms cubic-bezier(0.4,0,0.2,1);
+        position: relative;
+    }
+
+    /* Map canvas */
+    #port-map {
+        width: 100%;
+        height: 700px;
+        display: block;
+        z-index: 1;
+    }
+
+    /* Side panel — starts hidden (width 0), slides in */
+    .port-side-panel {
+        flex: 0 0 0px;
+        width: 0;
+        min-width: 0;
+        overflow: hidden;
+        transition: flex-basis 320ms cubic-bezier(0.4,0,0.2,1),
+                    width 320ms cubic-bezier(0.4,0,0.2,1);
+        background: #fff;
+        border-left: 0px solid #EDE5C8;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .port-side-panel.open {
+        flex: 0 0 360px;
+        width: 360px;
+        border-left-width: 1px;
+    }
+
+    /* Panel inner — always 360px wide inside overflow:hidden wrapper */
+    .port-side-panel-inner {
+        width: 360px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        transform: translateX(20px);
+        transition: opacity 200ms ease 100ms, transform 200ms ease 100ms;
+    }
+
+    .port-side-panel.open .port-side-panel-inner {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* Panel header */
+    .psp-header {
+        padding: 16px 18px;
+        background: linear-gradient(135deg, rgba(254,243,199,0.7), #fff);
+        border-bottom: 1px solid #EDE5C8;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .psp-header-icon {
+        font-size: 22px;
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #F59E0B, #D97706);
+        display: flex; align-items: center; justify-content: center;
+        color: white; flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(245,158,11,0.25);
+    }
+
+    .psp-header-info { flex: 1; min-width: 0; }
+    .psp-port-name {
+        font-size: 14px; font-weight: 800;
+        color: #1A1A2E; white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis;
+    }
+    .psp-port-country {
+        font-size: 11px; color: #6B7280; margin-top: 1px;
+        display: flex; align-items: center; gap: 4px;
+    }
+    .psp-port-country img { width: 16px; height: 11px; object-fit: cover; border-radius: 2px; }
+
+    .psp-close {
+        width: 28px; height: 28px;
+        border-radius: 8px;
+        background: none; border: 1px solid #E5DCC8;
+        color: #9CA3AF; font-size: 14px;
+        cursor: pointer; display: flex;
+        align-items: center; justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.15s;
+    }
+    .psp-close:hover { background: #FEF2F2; border-color: #FCA5A5; color: #DC2626; }
+
+    /* Panel body */
+    .psp-body {
+        flex: 1; overflow-y: auto; padding: 16px;
+        background: #FAFAF8;
+    }
+
+    .psp-body::-webkit-scrollbar { width: 5px; }
+    .psp-body::-webkit-scrollbar-track { background: transparent; }
+    .psp-body::-webkit-scrollbar-thumb { background: rgba(212,160,23,0.2); border-radius: 4px; }
+
+    /* Placeholder */
+    .psp-placeholder {
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        height: 100%; text-align: center;
+        color: #9CA3AF; padding: 2rem 1rem;
+    }
+    .psp-placeholder-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+
+    /* Port detail inside panel */
+    .psp-stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .psp-stat {
+        background: #fff;
+        border: 1px solid #EDE5C8;
+        border-radius: 12px;
+        padding: 12px 10px;
+        text-align: center;
+    }
+
+    .psp-stat-label {
+        font-size: 9px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.07em;
+        color: #9CA3AF; margin-bottom: 5px;
+    }
+
+    .psp-stat-value {
+        font-size: 15px; font-weight: 800;
+        color: #1A1A2E;
+    }
+
+    .psp-coord-box {
+        background: linear-gradient(135deg, #F0F9FF, #E0F2FE);
+        border: 1px solid #BAE6FD;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+        font-size: 12px;
+    }
+
+    .psp-coord-title { color: #0369A1; font-weight: 700; margin-bottom: 8px; }
+    .psp-coord-row {
+        display: flex; justify-content: space-between;
+        padding: 3px 0; color: #374151;
+    }
+    .psp-coord-row span:first-child { color: #0369A1; font-weight: 600; }
+    .psp-coord-row span:last-child { font-family: monospace; }
+
+    .psp-impact-box {
+        background: #fff;
+        border: 1px solid #EDE5C8;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+        font-size: 12px; color: #374151;
+    }
+    .psp-impact-title { font-weight: 700; color: #1A1A2E; margin-bottom: 6px; }
+
+    /* Action buttons */
+    .psp-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .psp-btn {
+        flex: 1; padding: 9px 12px;
+        border-radius: 10px; font-size: 12px; font-weight: 600;
+        text-align: center; text-decoration: none;
+        cursor: pointer; border: none;
+        transition: all 0.2s;
+        display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .psp-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+    .psp-btn-primary { background: #F59E0B; color: #fff; }
+    .psp-btn-primary:hover { background: #D97706; }
+    .psp-btn-secondary {
+        background: #fff; color: #374151;
+        border: 1px solid #EDE5C8;
+    }
+    .psp-btn-secondary:hover { background: #FFF9EC; border-color: #F59E0B; color: #B45309; }
+
+    /* Status badge overrides */
+    .psp-status-open   { background: #F0FDF4; color: #166534; border: 1px solid #86EFAC; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .psp-status-limited{ background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .psp-status-congested{background:#FFF7ED; color: #9A3412; border: 1px solid #FDBA74; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .psp-status-closed { background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .psp-risk-high   { background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .psp-risk-medium { background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .psp-risk-low    { background: #F0FDF4; color: #166534; border: 1px solid #86EFAC; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+
+    /* Port list below (keep but slimmer) */
+    .port-list-container { margin-top: 18px; }
+
+    /* Marker cluster styling */
+    .marker-cluster {
+        background-color: rgba(245, 158, 11, 0.8);
+        border: 2px solid white; border-radius: 50%;
+        text-align: center; color: white;
+        font-weight: bold;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .marker-cluster div {
+        background-color: rgba(245, 158, 11, 0.9);
+        border-radius: 50%; width: 100%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .marker-cluster-small  { width: 30px; height: 30px; }
+    .marker-cluster-medium { width: 40px; height: 40px; }
+    .marker-cluster-large  { width: 50px; height: 50px; }
+
+    /* Map filters and legend from ports-enhanced.css */
+    @media (max-width: 1024px) {
+        .port-side-panel.open { flex: 0 0 310px; width: 310px; }
+        .port-side-panel-inner { width: 310px; }
+        #port-map { height: 600px; }
+        .map-panel-wrapper { min-height: 600px; }
+    }
+
+    @media (max-width: 768px) {
+        .map-panel-wrapper {
+            flex-direction: column;
+            border-radius: 14px;
+        }
+        #port-map { height: 420px; }
+        .port-side-panel {
+            flex: 0 0 0px !important;
+            width: 100% !important;
+            border-left: none;
+            border-top: 1px solid #EDE5C8;
+            max-height: 0;
+            transition: max-height 320ms ease;
+        }
+        .port-side-panel.open {
+            max-height: 450px;
+            flex: unset !important;
+        }
+        .port-side-panel-inner { width: 100%; }
+    }
+
+    /* Widget card overrides */
+    .port-map-container .widget-body {
+        padding: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
 </style>
 @endpush
 
@@ -177,76 +427,107 @@
         📊 Loading results...
     </div>
 
-    {{-- ── Main Content Grid ─────────────────────────────────────── --}}
-    <div class="grid grid-cols-1 gap-6 xl:grid-cols-4">
-        
-        {{-- Port Map (3/4 width untuk lebih luas) --}}
-        <div class="xl:col-span-3">
-            <div class="widget-card port-map-container">
-                <div class="widget-header">
-                    <h3 class="widget-title">🗺️ Interactive Port Map</h3>
-                    <button id="reset-view" class="widget-link">Reset View</button>
+        {{-- ── Map + Side Panel (Weather-style inline flex) ─────────── --}}
+        <div class="map-panel-wrapper" id="map-panel-wrapper">
+
+            {{-- Map Section --}}
+            <div class="map-section" id="map-section">
+                {{-- Map Filters --}}
+                <div class="map-filters">
+                    <div class="map-filter-title">Quick Filters</div>
+                    <div class="map-filter-item">
+                        <input type="checkbox" class="map-filter-checkbox" value="open" checked>
+                        <span>🟢 Active</span>
+                    </div>
+                    <div class="map-filter-item">
+                        <input type="checkbox" class="map-filter-checkbox" value="large" checked>
+                        <span>🏢 Large</span>
+                    </div>
+                    <div class="map-filter-item">
+                        <input type="checkbox" class="map-filter-checkbox" value="medium" checked>
+                        <span>🏭 Medium</span>
+                    </div>
+                    <div class="map-filter-item">
+                        <input type="checkbox" class="map-filter-checkbox" value="small" checked>
+                        <span>⚓ Small</span>
+                    </div>
+                    <div class="map-filter-item">
+                        <input type="checkbox" class="map-filter-checkbox" value="high" checked>
+                        <span>🔴 High Risk</span>
+                    </div>
                 </div>
-                <div class="widget-body">
-                    {{-- Map Filters --}}
-                    <div class="map-filters">
-                        <div class="map-filter-title">Quick Filters</div>
-                        <div class="map-filter-item">
-                            <input type="checkbox" class="map-filter-checkbox" value="open" checked>
-                            <span>🟢 Active</span>
+
+                {{-- Map Legend --}}
+                <div class="map-legend">
+                    <div class="legend-title">Port Status</div>
+                    <div class="legend-item">
+                        <div class="legend-marker" style="background: #10b981;"></div>
+                        <span>Active</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker" style="background: #f59e0b;"></div>
+                        <span>Limited</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker" style="background: #ea580c;"></div>
+                        <span>Congested</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-marker" style="background: #ef4444;"></div>
+                        <span>Closed</span>
+                    </div>
+                </div>
+
+                {{-- Reset View --}}
+                <button id="reset-view"
+                        style="position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:500;
+                               background:#fff;border:1px solid #EDE5C8;border-radius:9px;padding:6px 14px;
+                               font-size:12px;font-weight:600;color:#4B5563;cursor:pointer;
+                               box-shadow:0 1px 6px rgba(0,0,0,0.07);transition:all 0.2s;"
+                        onmouseover="this.style.background='#FFF9EC'" onmouseout="this.style.background='#fff'">
+                    🗺️ Reset View
+                </button>
+
+                <div id="port-map"></div>
+            </div>
+
+            {{-- Side Information Panel --}}
+            <div class="port-side-panel" id="side-panel">
+                <div class="port-side-panel-inner" id="side-panel-inner">
+
+                    {{-- Panel Header --}}
+                    <div class="psp-header">
+                        <div class="psp-header-icon" id="psp-icon">⚓</div>
+                        <div class="psp-header-info">
+                            <div class="psp-port-name" id="psp-port-name">Port Details</div>
+                            <div class="psp-port-country" id="psp-port-country">
+                                <span>Select a port on the map</span>
+                            </div>
                         </div>
-                        <div class="map-filter-item">
-                            <input type="checkbox" class="map-filter-checkbox" value="large" checked>
-                            <span>🏢 Large</span>
-                        </div>
-                        <div class="map-filter-item">
-                            <input type="checkbox" class="map-filter-checkbox" value="medium" checked>
-                            <span>🏭 Medium</span>
-                        </div>
-                        <div class="map-filter-item">
-                            <input type="checkbox" class="map-filter-checkbox" value="small" checked>
-                            <span>⚓ Small</span>
-                        </div>
-                        <div class="map-filter-item">
-                            <input type="checkbox" class="map-filter-checkbox" value="high" checked>
-                            <span>🔴 High Risk</span>
+                        <button class="psp-close" id="panel-close" aria-label="Close panel">✕</button>
+                    </div>
+
+                    {{-- Panel Body --}}
+                    <div class="psp-body" id="panel-content">
+                        <div class="psp-placeholder">
+                            <div class="psp-placeholder-icon">⚓</div>
+                            <p style="font-size:13px;">Click a port marker on the map<br>to view detailed information</p>
                         </div>
                     </div>
 
-                    {{-- Map Legend --}}
-                    <div class="map-legend">
-                        <div class="legend-title">Port Status</div>
-                        <div class="legend-item">
-                            <div class="legend-marker" style="background: #10b981;"></div>
-                            <span>Active Port</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-marker" style="background: #f59e0b;"></div>
-                            <span>Limited</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-marker" style="background: #ea580c;"></div>
-                            <span>Congested</span>
-                        </div>
-                        <div class="legend-item">
-                            <div class="legend-marker" style="background: #ef4444;"></div>
-                            <span>Closed</span>
-                        </div>
-                    </div>
-
-                    <div id="port-map"></div>
                 </div>
             </div>
-        </div>
 
-        {{-- Enhanced Port List (1/4 width) --}}
-        <div class="xl:col-span-1">
+        </div>{{-- /map-panel-wrapper --}}
+
+        {{-- Enhanced Port List (Below map on mobile, hidden on desktop when panel is open) --}}
+        <div class="port-list-container" id="port-list-container">
             <div class="widget-card">
                 <div class="widget-header">
                     <h3 class="widget-title">📋 Port List</h3>
                     <span class="text-xs text-slate-500" id="port-count">{{ $ports->count() ?? 0 }} ports</span>
                 </div>
-                <div class="widget-body max-h-[800px] overflow-y-auto">
+                <div class="widget-body max-h-[400px] overflow-y-auto">
                     <div id="port-list" class="space-y-3">
                         @foreach($ports ?? [] as $port)
                             <div class="port-card" 

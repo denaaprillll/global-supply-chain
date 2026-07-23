@@ -18,31 +18,40 @@ class LoginController extends Controller
     }
 
     /**
-     * Handle login attempt.
+     * Handle login request.
      */
     public function login(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+        // Validate input
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
         ]);
 
-        $credentials = $request->only('email', 'password');
-
-        if (Auth::attempt($credentials)) {
+        // Attempt to log the user in
+        if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
 
-            // Redirect to intended page or admin dashboard
-            return redirect()->intended(route('admin.dashboard'));
+            // Redirect based on user role
+            $user = Auth::user();
+            
+            // Check if user has admin role (case-insensitive)
+            if ($user->role && strtolower($user->role->role_name) === 'admin') {
+                return redirect()->intended('/admin/dashboard');
+            }
+            
+            // User role goes to user dashboard
+            return redirect()->intended('/user/dashboard');
         }
 
+        // If login fails
         throw ValidationException::withMessages([
-            'email' => 'Email atau password yang Anda masukkan salah.',
+            'email' => 'Email atau password salah.',
         ]);
     }
 
     /**
-     * Handle logout.
+     * Handle logout request.
      */
     public function logout(Request $request)
     {
@@ -51,6 +60,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect('/login');
     }
 }

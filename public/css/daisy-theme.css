@@ -1,0 +1,620 @@
+/* =======================================================================
+   DaisyRisk Global Design System — daisy-theme.css
+   Applies to: User, Admin, and Public Dashboard panels
+   ======================================================================= */
+
+/* ── 1. Design Tokens (CSS Variables) ─────────────────────────────────── */
+:root {
+    /* Brand Colors */
+    --dr-yellow:        #F59E0B;
+    --dr-yellow-dark:   #D97706;
+    --dr-yellow-hover:  #B45309;
+    --dr-yellow-light:  #FEF3C7;
+    --dr-yellow-bg:     #FFFBEB;
+    --dr-yellow-border: #F2D67C;
+
+    /* Background */
+    --dr-bg:            #FFF9EC;      /* Main warm cream */
+    --dr-bg-alt:        #FFF6E3;      /* Slightly warmer alt */
+    --dr-bg-section:    #FFFCF5;      /* Section background */
+
+    /* Card */
+    --dr-card-bg:       #FFFFFF;
+    --dr-card-border:   #EDE5C8;
+    --dr-card-radius:   18px;
+    --dr-card-shadow:   0 2px 18px rgba(212, 160, 23, 0.07),
+                        0 1px 4px rgba(0,0,0,0.04);
+    --dr-card-shadow-hover: 0 8px 30px rgba(212, 160, 23, 0.12),
+                             0 2px 8px rgba(0,0,0,0.06);
+
+    /* Typography */
+    --dr-text-heading:  #1A1A2E;
+    --dr-text-body:     #374151;
+    --dr-text-muted:    #6B7280;
+    --dr-text-subtle:   #9CA3AF;
+
+    /* Status */
+    --dr-success:       #16A34A;
+    --dr-success-bg:    #F0FDF4;
+    --dr-success-border:#86EFAC;
+    --dr-warning:       #D97706;
+    --dr-warning-bg:    #FFFBEB;
+    --dr-warning-border:#FCD34D;
+    --dr-danger:        #DC2626;
+    --dr-danger-bg:     #FEF2F2;
+    --dr-danger-border: #FCA5A5;
+    --dr-info:          #2563EB;
+    --dr-info-bg:       #EFF6FF;
+    --dr-info-border:   #BFDBFE;
+
+    /* Border & Dividers */
+    --dr-border:        #E9E2D0;
+    --dr-border-light:  #F1EAD8;
+
+    /* Sidebar */
+    --dr-sidebar-bg:    #FFFFFF;
+    --dr-sidebar-border:#F2D67C;
+    --dr-sidebar-active-bg:  #FEF3C7;
+    --dr-sidebar-active-text:#B45309;
+    --dr-sidebar-hover-bg:   #FFFBEB;
+    --dr-sidebar-text:       #4B5563;
+    --dr-sidebar-label:      #9CA3AF;
+
+    /* Transitions */
+    --dr-transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── 2. Body & Background ─────────────────────────────────────────────── */
+body.admin-body,
+body.public-dashboard {
+    background-color: var(--dr-bg);
+    color: var(--dr-text-body);
+}
+
+/* Flower decorations for Admin & Public (via pseudo-elements on body) */
+body.admin-body::before,
+body.public-dashboard::before {
+    content: '';
+    position: fixed;
+    bottom: -120px;
+    left: -120px;
+    width: 420px;
+    height: 420px;
+    background-image: url('/assets/bunga1.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.045;
+    transform: rotate(-12deg);
+}
+
+body.admin-body::after,
+body.public-dashboard::after {
+    content: '';
+    position: fixed;
+    bottom: -100px;
+    right: -100px;
+    width: 340px;
+    height: 340px;
+    background-image: url('/assets/bunga2.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+    transform: rotate(12deg);
+}
+
+/* ── 3. Admin Main Content Area ───────────────────────────────────────── */
+.admin-main {
+    background-color: var(--dr-bg);
+    position: relative;
+    z-index: 1;
+}
+
+/* ── 4. Cards ─────────────────────────────────────────────────────────── */
+.dr-card {
+    background: var(--dr-card-bg);
+    border: 1px solid var(--dr-card-border);
+    border-radius: var(--dr-card-radius);
+    box-shadow: var(--dr-card-shadow);
+    overflow: hidden;
+    transition: var(--dr-transition);
+    position: relative;
+}
+
+.dr-card:hover {
+    box-shadow: var(--dr-card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.dr-card-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--dr-border-light);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(254,243,199,0.5) 0%, #fff 100%);
+}
+
+.dr-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dr-text-heading);
+    letter-spacing: -0.01em;
+}
+
+.dr-card-body {
+    padding: 20px 22px;
+}
+
+/* ── 5. Admin Sidebar (Light DaisyRisk) ───────────────────────────────── */
+.dr-sidebar {
+    background: var(--dr-sidebar-bg);
+    border-right: 1px solid var(--dr-sidebar-border);
+    box-shadow: 2px 0 12px rgba(212,160,23,0.06);
+}
+
+.dr-sidebar-brand {
+    border-bottom: 1px solid var(--dr-sidebar-border);
+    background: linear-gradient(135deg, var(--dr-yellow-light), #fff);
+}
+
+.dr-sidebar-brand .brand-name {
+    color: var(--dr-yellow-hover);
+    font-weight: 800;
+}
+
+.dr-sidebar-brand .brand-sub {
+    color: var(--dr-text-muted);
+    font-size: 11px;
+}
+
+.dr-sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--dr-sidebar-label);
+    padding: 14px 16px 6px;
+}
+
+.dr-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--dr-sidebar-text);
+    text-decoration: none;
+    transition: var(--dr-transition);
+    margin: 1px 6px;
+}
+
+.dr-nav-item:hover {
+    background: var(--dr-sidebar-hover-bg);
+    color: var(--dr-yellow-hover);
+}
+
+.dr-nav-item.active {
+    background: var(--dr-sidebar-active-bg);
+    color: var(--dr-sidebar-active-text);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(212,160,23,0.12);
+}
+
+.dr-nav-item .nav-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    width: 22px;
+    text-align: center;
+}
+
+/* ── 6. Admin Topbar (Light) ──────────────────────────────────────────── */
+.dr-topbar {
+    background: var(--dr-card-bg);
+    border-bottom: 1px solid var(--dr-border-light);
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    position: relative;
+    z-index: 40;
+}
+
+.dr-topbar-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dr-text-heading);
+}
+
+/* ── 7. Buttons ───────────────────────────────────────────────────────── */
+.dr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: var(--dr-transition);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.dr-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+}
+
+.dr-btn:active { transform: translateY(0); }
+
+.dr-btn-primary {
+    background: var(--dr-yellow);
+    border-color: var(--dr-yellow-dark);
+    color: #fff;
+}
+.dr-btn-primary:hover { background: var(--dr-yellow-dark); }
+
+.dr-btn-secondary {
+    background: #fff;
+    border-color: var(--dr-border);
+    color: var(--dr-text-body);
+}
+.dr-btn-secondary:hover { background: var(--dr-bg); }
+
+.dr-btn-success {
+    background: var(--dr-success-bg);
+    border-color: var(--dr-success-border);
+    color: var(--dr-success);
+}
+.dr-btn-success:hover { background: #dcfce7; }
+
+.dr-btn-danger {
+    background: var(--dr-danger-bg);
+    border-color: var(--dr-danger-border);
+    color: var(--dr-danger);
+}
+.dr-btn-danger:hover { background: #fee2e2; }
+
+.dr-btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+.dr-btn-lg { padding: 12px 24px; font-size: 15px; border-radius: 12px; }
+
+/* ── 8. Badges ────────────────────────────────────────────────────────── */
+.dr-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid transparent;
+}
+
+.dr-badge-success  { background: var(--dr-success-bg);  color: var(--dr-success);  border-color: var(--dr-success-border); }
+.dr-badge-warning  { background: var(--dr-warning-bg);  color: var(--dr-warning);  border-color: var(--dr-warning-border); }
+.dr-badge-danger   { background: var(--dr-danger-bg);   color: var(--dr-danger);   border-color: var(--dr-danger-border); }
+.dr-badge-info     { background: var(--dr-info-bg);     color: var(--dr-info);     border-color: var(--dr-info-border); }
+.dr-badge-neutral  { background: #F8FAFC; color: #64748B; border-color: #E2E8F0; }
+.dr-badge-yellow   { background: var(--dr-yellow-light); color: var(--dr-yellow-hover); border-color: var(--dr-yellow-border); }
+
+/* ── 9. Tables ────────────────────────────────────────────────────────── */
+.dr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.dr-table thead th {
+    background: var(--dr-yellow-bg);
+    color: var(--dr-text-muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--dr-yellow-border);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.dr-table tbody tr {
+    border-bottom: 1px solid var(--dr-border-light);
+    transition: background 0.14s;
+}
+
+.dr-table tbody tr:last-child { border-bottom: none; }
+
+.dr-table tbody tr:hover { background: var(--dr-bg); }
+
+.dr-table tbody td {
+    padding: 11px 16px;
+    color: var(--dr-text-body);
+    vertical-align: middle;
+}
+
+/* Wrapped in a card */
+.dr-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--dr-card-radius);
+    border: 1px solid var(--dr-card-border);
+    background: var(--dr-card-bg);
+    box-shadow: var(--dr-card-shadow);
+}
+
+/* ── 10. Forms ────────────────────────────────────────────────────────── */
+.dr-input,
+.dr-select,
+.dr-textarea {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--dr-border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13.5px;
+    color: var(--dr-text-body);
+    transition: var(--dr-transition);
+    outline: none;
+    font-family: inherit;
+}
+
+.dr-input:focus,
+.dr-select:focus,
+.dr-textarea:focus {
+    border-color: var(--dr-yellow);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.12);
+}
+
+.dr-input::placeholder,
+.dr-textarea::placeholder {
+    color: var(--dr-text-subtle);
+}
+
+.dr-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dr-text-body);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+}
+
+.dr-form-group { margin-bottom: 18px; }
+
+/* ── 11. Alert / Flash Messages ───────────────────────────────────────── */
+.dr-alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.dr-alert-success { background: var(--dr-success-bg); color: var(--dr-success); border-color: var(--dr-success-border); }
+.dr-alert-warning { background: var(--dr-warning-bg); color: var(--dr-warning); border-color: var(--dr-warning-border); }
+.dr-alert-danger  { background: var(--dr-danger-bg);  color: var(--dr-danger);  border-color: var(--dr-danger-border); }
+.dr-alert-info    { background: var(--dr-info-bg);    color: var(--dr-info);    border-color: var(--dr-info-border); }
+
+/* ── 12. Section Headings ─────────────────────────────────────────────── */
+.dr-section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--dr-text-heading);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.dr-section-subtitle {
+    font-size: 13px;
+    color: var(--dr-text-muted);
+    margin-top: 4px;
+}
+
+.dr-page-header {
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* ── 13. Stat Mini Card ───────────────────────────────────────────────── */
+.dr-stat {
+    background: var(--dr-card-bg);
+    border: 1px solid var(--dr-card-border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: var(--dr-card-shadow);
+    transition: var(--dr-transition);
+}
+
+.dr-stat:hover {
+    box-shadow: var(--dr-card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.dr-stat-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.dr-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--dr-text-muted);
+    margin-bottom: 4px;
+}
+
+.dr-stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--dr-text-heading);
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+.dr-stat-meta {
+    font-size: 11px;
+    color: var(--dr-text-subtle);
+    margin-top: 6px;
+}
+
+/* ── 14. Public Dashboard Header ──────────────────────────────────────── */
+.dr-public-header {
+    background: rgba(255,255,255,0.96);
+    border-bottom: 1px solid var(--dr-yellow-border);
+    box-shadow: 0 1px 8px rgba(212,160,23,0.07);
+    backdrop-filter: blur(10px);
+}
+
+/* ── 15. Progress Bar ─────────────────────────────────────────────────── */
+.dr-progress {
+    height: 6px;
+    background: var(--dr-border-light);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.dr-progress-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+}
+
+/* ── 16. Utility: Content z-index (above flowers) ─────────────────────── */
+.dr-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* ── 17. Scrollbar ────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #FFF9EC; }
+::-webkit-scrollbar-thumb { background: rgba(212,160,23,0.25); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(212,160,23,0.45); }
+
+/* ── 18. Admin Page Content Padding ──────────────────────────────────── */
+.admin-page-content {
+    padding: 28px 32px;
+    max-width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 768px) {
+    .admin-page-content { padding: 16px; }
+    .dr-card-body { padding: 16px; }
+    .dr-topbar { padding: 0 16px; }
+}
+
+/* ── 19. Override Tailwind's dark admin bg classes  ──────────────────── */
+/* These selectively override the dark admin theme to light */
+body.admin-body .bg-slate-950,
+body.admin-body .bg-slate-900 {
+    background-color: var(--dr-bg) !important;
+}
+
+body.admin-body .text-slate-100,
+body.admin-body .text-white:not(.keep-white) {
+    color: var(--dr-text-body) !important;
+}
+
+body.admin-body .border-slate-800 {
+    border-color: var(--dr-border) !important;
+}
+
+body.admin-body .bg-slate-800 {
+    background-color: var(--dr-yellow-bg) !important;
+}
+
+/* Override table dark colors in admin */
+body.admin-body table {
+    background: var(--dr-card-bg);
+}
+
+body.admin-body thead {
+    background: var(--dr-yellow-bg) !important;
+}
+
+body.admin-body thead th {
+    color: var(--dr-text-muted) !important;
+    border-color: var(--dr-border-light) !important;
+}
+
+body.admin-body tbody tr:hover {
+    background: var(--dr-bg) !important;
+}
+
+body.admin-body tbody td {
+    color: var(--dr-text-body) !important;
+    border-color: var(--dr-border-light) !important;
+}
+
+/* Override dark input backgrounds in admin forms */
+body.admin-body input[type="text"],
+body.admin-body input[type="email"],
+body.admin-body input[type="number"],
+body.admin-body input[type="password"],
+body.admin-body input[type="date"],
+body.admin-body select,
+body.admin-body textarea {
+    background-color: #fff !important;
+    color: var(--dr-text-body) !important;
+    border-color: var(--dr-border) !important;
+}
+
+body.admin-body input:focus,
+body.admin-body select:focus,
+body.admin-body textarea:focus {
+    border-color: var(--dr-yellow) !important;
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.12) !important;
+    outline: none !important;
+}
+
+/* ── 20. Admin Card override ─────────────────────────────────────────── */
+body.admin-body .rounded-xl,
+body.admin-body .rounded-lg {
+    border-color: var(--dr-card-border) !important;
+}
+
+/* Public Dashboard background */
+body.public-dashboard main {
+    background-color: var(--dr-bg) !important;
+}
+
+/* ── 21. Responsive Flowers (Admin & Public pseudo-elements) ──────────── */
+@media (max-width: 1024px) {
+    body.admin-body::before,
+    body.public-dashboard::before {
+        width: 300px; height: 300px;
+        bottom: -80px; left: -80px;
+    }
+    body.admin-body::after,
+    body.public-dashboard::after {
+        width: 240px; height: 240px;
+        bottom: -60px; right: -60px;
+    }
+}
+
+@media (max-width: 640px) {
+    body.admin-body::before,
+    body.public-dashboard::before {
+        width: 200px; height: 200px;
+        opacity: 0.03;
+    }
+    body.admin-body::after,
+    body.public-dashboard::after {
+        width: 160px; height: 160px;
+        opacity: 0.025;
+    }
+}

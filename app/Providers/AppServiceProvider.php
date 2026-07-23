@@ -9,7 +9,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Register SentimentAnalysisService as singleton
+        $this->app->singleton(\App\Services\SentimentAnalysisService::class, function ($app) {
+            return new \App\Services\SentimentAnalysisService();
+        });
     }
 
     public function boot(): void

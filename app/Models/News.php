@@ -35,4 +35,9 @@ class News extends Model
         return $this->belongsTo(NewsCategory::class, 'category');
     }
 
+    public function newsSentiment()
+    {
+        return $this->hasOne(NewsSentiment::class);
+    }
+
 }

@@ -2,9 +2,9 @@
    User Dashboard Styles with Daisy Theme
    ======================================== */
 
-/* Background gradient warm tones */
+/* Background — DaisyRisk warm cream */
 body.user-dashboard {
-    background: linear-gradient(135deg, #FEF7E6 0%, #FFFFFF 50%, #FFF4E6 100%);
+    background-color: var(--dr-bg, #FFF9EC);
     min-height: 100vh;
     position: relative;
     overflow-x: hidden;
@@ -49,14 +49,14 @@ body.user-dashboard {
     overflow: hidden;
 }
 
-/* Bunga daisy kiri bawah */
+/* Bunga daisy kiri bawah — subtle watermark */
 .flower-left {
     position: absolute;
-    bottom: -80px;
-    left: -80px;
-    width: 450px;
-    height: 450px;
-    opacity: 0.5;
+    bottom: -120px;
+    left: -120px;
+    width: 480px;
+    height: 480px;
+    opacity: 0.07;
     z-index: 0;
 }
 
@@ -69,14 +69,14 @@ body.user-dashboard {
     transform: rotate(-15deg);
 }
 
-/* Bunga daisy kanan bawah */
+/* Bunga daisy kanan bawah — subtle watermark */
 .flower-right {
     position: absolute;
-    bottom: -80px;
-    right: -80px;
-    width: 450px;
-    height: 450px;
-    opacity: 0.5;
+    bottom: -100px;
+    right: -100px;
+    width: 380px;
+    height: 380px;
+    opacity: 0.055;
     z-index: 0;
 }
 

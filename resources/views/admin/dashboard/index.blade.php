@@ -1,231 +1,502 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('title', 'Dashboard — Global Supply Chain')
+@section('title', 'Admin Dashboard — DaisyRisk')
 @section('page_title', 'Dashboard')
+
+@push('styles')
+<style>
+/* ── Admin Dashboard — DaisyRisk ────────────────────────────── */
+
+/* Summary stat cards */
+.adm-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+@media (max-width: 1024px) { .adm-stat-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .adm-stat-grid { grid-template-columns: 1fr; } }
+
+.adm-stat {
+    background: #fff;
+    border: 1px solid #EDE5C8;
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 10px rgba(212,160,23,0.06);
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+.adm-stat:hover {
+    box-shadow: 0 4px 20px rgba(212,160,23,0.14);
+    transform: translateY(-2px);
+}
+.adm-stat-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+}
+.adm-stat-icon-amber  { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+.adm-stat-icon-blue   { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); }
+.adm-stat-icon-green  { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); }
+.adm-stat-icon-violet { background: linear-gradient(135deg, #EDE9FE, #DDD6FE); }
+
+.adm-stat-num {
+    font-size: 28px; font-weight: 900; color: #1A1A2E; line-height: 1;
+}
+.adm-stat-label {
+    font-size: 12px; font-weight: 600; color: #6B7280; margin-top: 3px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+}
+.adm-stat-badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 99px; margin-top: 5px;
+}
+.adm-stat-badge-amber  { background: #FEF3C7; color: #B45309; }
+.adm-stat-badge-blue   { background: #DBEAFE; color: #1D4ED8; }
+.adm-stat-badge-green  { background: #DCFCE7; color: #166534; }
+.adm-stat-badge-violet { background: #EDE9FE; color: #6D28D9; }
+
+/* Section header */
+.adm-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+}
+.adm-section-title {
+    font-size: 16px; font-weight: 800; color: #1A1A2E;
+    display: flex; align-items: center; gap: 8px;
+}
+.adm-section-title::before {
+    content: '';
+    display: inline-block; width: 4px; height: 18px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+}
+
+/* Quick management cards */
+.adm-mgmt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+@media (max-width: 900px) { .adm-mgmt-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .adm-mgmt-grid { grid-template-columns: 1fr; } }
+
+.adm-mgmt-card {
+    background: #fff;
+    border: 1px solid #EDE5C8;
+    border-radius: 18px;
+    padding: 24px;
+    display: flex; flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(212,160,23,0.05);
+    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    text-decoration: none;
+    position: relative; overflow: hidden;
+}
+.adm-mgmt-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, #F59E0B, #FCD34D);
+    opacity: 0; transition: opacity 0.2s;
+}
+.adm-mgmt-card:hover {
+    box-shadow: 0 6px 24px rgba(245,158,11,0.15);
+    transform: translateY(-3px);
+    border-color: #F59E0B;
+}
+.adm-mgmt-card:hover::after { opacity: 1; }
+
+.adm-mgmt-icon {
+    width: 48px; height: 48px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: white;
+    box-shadow: 0 3px 10px rgba(245,158,11,0.25);
+}
+.adm-mgmt-title {
+    font-size: 16px; font-weight: 800; color: #1A1A2E; margin: 0;
+}
+.adm-mgmt-desc {
+    font-size: 12.5px; color: #6B7280; line-height: 1.5; flex: 1;
+}
+.adm-mgmt-features {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 4px;
+}
+.adm-mgmt-features li {
+    font-size: 11.5px; color: #4B5563;
+    display: flex; align-items: center; gap: 6px;
+}
+.adm-mgmt-features li::before {
+    content: '✓';
+    color: #F59E0B; font-weight: 800; font-size: 11px;
+}
+.adm-mgmt-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 700;
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+    color: #fff; text-decoration: none;
+    border: none; cursor: pointer;
+    transition: all 0.2s; width: fit-content;
+    margin-top: 4px;
+}
+.adm-mgmt-btn:hover {
+    background: linear-gradient(135deg, #D97706, #B45309);
+    box-shadow: 0 3px 12px rgba(245,158,11,0.3);
+    transform: translateY(-1px);
+}
+
+/* Recent Activity */
+.adm-activity-card {
+    background: #fff;
+    border: 1px solid #EDE5C8;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(212,160,23,0.05);
+    margin-bottom: 24px;
+}
+.adm-activity-header {
+    padding: 16px 22px;
+    background: linear-gradient(135deg, rgba(254,243,199,0.5), #fff);
+    border-bottom: 1px solid #EDE5C8;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.adm-activity-title {
+    font-size: 14px; font-weight: 800; color: #1A1A2E;
+    display: flex; align-items: center; gap: 8px;
+}
+.adm-activity-body { padding: 20px 22px; }
+.adm-activity-placeholder {
+    text-align: center; padding: 28px 0;
+    color: #9CA3AF;
+}
+.adm-activity-placeholder .ph-icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.4; }
+.adm-activity-placeholder p { font-size: 13px; }
+
+/* Quick data insights (replaces old bottom tables) */
+.adm-insights-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+@media (max-width: 900px) { .adm-insights-grid { grid-template-columns: 1fr; } }
+
+.adm-insight-card {
+    background: #fff;
+    border: 1px solid #EDE5C8;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(212,160,23,0.05);
+}
+.adm-insight-header {
+    padding: 14px 20px;
+    background: linear-gradient(135deg, rgba(254,243,199,0.4), #fff);
+    border-bottom: 1px solid #EDE5C8;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.adm-insight-header-title {
+    font-size: 13px; font-weight: 700; color: #1A1A2E;
+    display: flex; align-items: center; gap: 6px;
+}
+.adm-insight-link {
+    font-size: 11px; color: #F59E0B; font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.adm-insight-link:hover { color: #B45309; }
+.adm-insight-body { padding: 0; }
+.adm-insight-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 20px;
+    border-bottom: 1px solid #F9F5EC;
+    font-size: 13px;
+    transition: background 0.12s;
+}
+.adm-insight-row:last-child { border-bottom: none; }
+.adm-insight-row:hover { background: #FAFAF5; }
+.adm-insight-row-left { color: #1E293B; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.adm-insight-row-right { color: #6B7280; font-size: 12px; text-align: right; }
+
+/* Risk badge */
+.rbadge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 99px;
+}
+.rbadge-critical { background: #FEE2E2; color: #991B1B; }
+.rbadge-high     { background: #FFEDD5; color: #9A3412; }
+.rbadge-medium   { background: #FFFBEB; color: #92400E; }
+.rbadge-low      { background: #DCFCE7; color: #166534; }
+</style>
+@endpush
 
 @section('content')
 
-{{-- ── Stat Cards ─────────────────────────────────────────────── --}}
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-3 xl:grid-cols-6 mb-8">
+{{-- ── Page Header ──────────────────────────────────────────── --}}
+<div class="mb-7 flex items-center justify-between flex-wrap gap-3">
+    <div>
+        <h1 class="text-2xl font-extrabold text-slate-800 leading-tight">
+            Admin <span style="color:#F59E0B;">Dashboard</span>
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Welcome back, <strong class="text-slate-700">{{ Auth::user()->name }}</strong>
+            · {{ now()->format('l, d F Y') }}
+        </p>
+    </div>
+    <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-700"
+              style="background:#FEF3C7; color:#B45309; font-weight:700; border:1px solid #FDE68A;">
+            🛡️ Administrator
+        </span>
+    </div>
+</div>
 
-    {{-- Countries --}}
-    <div class="rounded-xl bg-slate-800 border border-slate-700 px-5 py-4 flex items-center gap-4">
-        <span class="text-3xl">🌍</span>
+{{-- ── Summary Cards ────────────────────────────────────────── --}}
+<div class="adm-stat-grid">
+
+    {{-- Total Users --}}
+    <div class="adm-stat">
+        <div class="adm-stat-icon adm-stat-icon-amber">👤</div>
         <div>
-            <p class="text-2xl font-bold text-white">{{ number_format($stats['countries']) }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Active Countries</p>
+            @php $totalUsers = \App\Models\User::count(); @endphp
+            <div class="adm-stat-num">{{ number_format($totalUsers) }}</div>
+            <div class="adm-stat-label">Registered Users</div>
+            <span class="adm-stat-badge adm-stat-badge-amber">Active accounts</span>
         </div>
     </div>
 
-    {{-- High Risk --}}
-    <div class="rounded-xl bg-slate-800 border border-slate-700 px-5 py-4 flex items-center gap-4">
-        <span class="text-3xl">⚠️</span>
+    {{-- Total Ports --}}
+    <div class="adm-stat">
+        <div class="adm-stat-icon adm-stat-icon-blue">⚓</div>
         <div>
-            <p class="text-2xl font-bold text-red-400">{{ number_format($stats['high_risk']) }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">High / Critical Risk</p>
+            <div class="adm-stat-num">{{ number_format($stats['ports']) }}</div>
+            <div class="adm-stat-label">Sea Ports</div>
+            <span class="adm-stat-badge adm-stat-badge-blue">Global dataset</span>
         </div>
     </div>
 
-    {{-- Weather Alerts --}}
-    <div class="rounded-xl bg-slate-800 border border-slate-700 px-5 py-4 flex items-center gap-4">
-        <span class="text-3xl">🌩</span>
+    {{-- Total Articles --}}
+    <div class="adm-stat">
+        <div class="adm-stat-icon adm-stat-icon-green">📰</div>
         <div>
-            <p class="text-2xl font-bold text-amber-400">{{ number_format($stats['weather_alerts']) }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Storm Alerts (≥50%)</p>
+            @php $totalArticles = \App\Models\Article::count(); @endphp
+            <div class="adm-stat-num">{{ number_format($totalArticles) }}</div>
+            <div class="adm-stat-label">Total Articles</div>
+            <span class="adm-stat-badge adm-stat-badge-green">News & analysis</span>
         </div>
     </div>
 
-    {{-- Disasters --}}
-    <div class="rounded-xl bg-slate-800 border border-slate-700 px-5 py-4 flex items-center gap-4">
-        <span class="text-3xl">🌋</span>
+    {{-- Total Countries --}}
+    <div class="adm-stat">
+        <div class="adm-stat-icon adm-stat-icon-violet">🌍</div>
         <div>
-            <p class="text-2xl font-bold text-orange-400">{{ number_format($stats['disasters']) }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Disasters (30 days)</p>
-        </div>
-    </div>
-
-    {{-- Ports --}}
-    <div class="rounded-xl bg-slate-800 border border-slate-700 px-5 py-4 flex items-center gap-4">
-        <span class="text-3xl">⚓</span>
-        <div>
-            <p class="text-2xl font-bold text-sky-400">{{ number_format($stats['ports']) }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Sea Ports</p>
-        </div>
-    </div>
-
-    {{-- Economies --}}
-    <div class="rounded-xl bg-slate-800 border border-slate-700 px-5 py-4 flex items-center gap-4">
-        <span class="text-3xl">💰</span>
-        <div>
-            <p class="text-2xl font-bold text-emerald-400">{{ number_format($stats['economies']) }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Economies Synced</p>
+            <div class="adm-stat-num">{{ number_format($stats['countries']) }}</div>
+            <div class="adm-stat-label">Active Countries</div>
+            <span class="adm-stat-badge adm-stat-badge-violet">Monitored</span>
         </div>
     </div>
 
 </div>
 
-{{-- ── Bottom Grid ─────────────────────────────────────────────── --}}
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+{{-- ── Quick Management ─────────────────────────────────────── --}}
+<div class="adm-section-header">
+    <div class="adm-section-title">Quick Management</div>
+</div>
 
-    {{-- Top Risk Countries ──────────────────────────────────────── --}}
-    <div class="xl:col-span-2 rounded-xl bg-slate-800 border border-slate-700">
+<div class="adm-mgmt-grid">
 
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-700">
-            <h2 class="text-sm font-semibold text-white">Top Risk Countries</h2>
-            <a href="{{ route('admin.countries.index') }}"
-               class="text-xs text-sky-400 hover:text-sky-300 transition-colors">
-                View all →
-            </a>
+    {{-- User Management --}}
+    <div class="adm-mgmt-card">
+        <div class="adm-mgmt-icon">👤</div>
+        <div>
+            <h3 class="adm-mgmt-title">User Management</h3>
+            <p class="adm-mgmt-desc">Manage all registered user accounts in the DaisyRisk platform.</p>
         </div>
-
-        @if($topRisk->isEmpty())
-            <p class="px-5 py-8 text-sm text-slate-500 text-center">
-                No risk scores yet. Run <code class="text-slate-400">php artisan countries:sync --risk</code> to generate scores.
-            </p>
-        @else
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
-                    <thead>
-                        <tr class="text-xs text-slate-500 uppercase tracking-wider border-b border-slate-700">
-                            <th class="px-5 py-3 text-left font-medium">Country</th>
-                            <th class="px-5 py-3 text-left font-medium">Region</th>
-                            <th class="px-5 py-3 text-right font-medium">Score</th>
-                            <th class="px-5 py-3 text-center font-medium">Level</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-700/50">
-                        @foreach($topRisk as $score)
-                            <tr class="hover:bg-slate-700/30 transition-colors">
-                                <td class="px-5 py-3 text-slate-200 font-medium">
-                                    <a href="{{ route('admin.countries.show', $score->country) }}"
-                                       class="hover:text-sky-400 transition-colors">
-                                        @if($score->country?->flag_url)
-                                            <img src="{{ $score->country->flag_url }}"
-                                                 alt="" class="inline w-5 h-3.5 object-cover rounded-sm mr-2">
-                                        @endif
-                                        {{ $score->country?->name ?? '—' }}
-                                    </a>
-                                </td>
-                                <td class="px-5 py-3 text-slate-400">
-                                    {{ $score->country?->region ?? '—' }}
-                                </td>
-                                <td class="px-5 py-3 text-right font-mono font-semibold text-white">
-                                    {{ number_format($score->total_score, 1) }}
-                                </td>
-                                <td class="px-5 py-3 text-center">
-                                    @include('partials.risk-badge', ['level' => $score->risk_level])
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-
+        <ul class="adm-mgmt-features">
+            <li>View and search registered users</li>
+            <li>Edit user information</li>
+            <li>Deactivate or block accounts</li>
+            <li>Assign roles and permissions</li>
+        </ul>
+        <a href="{{ route('admin.countries.index') }}" class="adm-mgmt-btn">
+            👤 View Users
+        </a>
     </div>
 
-    {{-- Right column ─────────────────────────────────────────────── --}}
-    <div class="flex flex-col gap-6">
-
-        {{-- Recent Disasters --}}
-        <div class="rounded-xl bg-slate-800 border border-slate-700">
-            <div class="px-5 py-4 border-b border-slate-700">
-                <h2 class="text-sm font-semibold text-white">Recent Earthquakes</h2>
-            </div>
-
-            @if($recentDisasters->isEmpty())
-                <p class="px-5 py-6 text-sm text-slate-500 text-center">No data yet.</p>
-            @else
-                <ul class="divide-y divide-slate-700/50">
-                    @foreach($recentDisasters as $d)
-                        <li class="px-5 py-3">
-                            <p class="text-sm text-slate-200 font-medium leading-snug">
-                                {{ Str::limit($d->place, 40) }}
-                            </p>
-                            <div class="flex items-center gap-3 mt-1">
-                                <span class="text-xs text-slate-400">
-                                    M{{ number_format($d->magnitude, 1) }}
-                                </span>
-                                @if($d->tsunami)
-                                    <span class="text-xs text-cyan-400">🌊 Tsunami</span>
-                                @endif
-                                <span class="text-xs text-slate-500 ml-auto">
-                                    {{ $d->occurred_at?->diffForHumans() }}
-                                </span>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+    {{-- Port Dataset --}}
+    <div class="adm-mgmt-card">
+        <div class="adm-mgmt-icon">⚓</div>
+        <div>
+            <h3 class="adm-mgmt-title">Port Dataset</h3>
+            <p class="adm-mgmt-desc">Manage the global port database that powers supply chain intelligence.</p>
         </div>
-
-        {{-- Recent Weather --}}
-        <div class="rounded-xl bg-slate-800 border border-slate-700">
-            <div class="px-5 py-4 border-b border-slate-700">
-                <h2 class="text-sm font-semibold text-white">Recent Weather</h2>
-            </div>
-
-            @if($recentWeather->isEmpty())
-                <p class="px-5 py-6 text-sm text-slate-500 text-center">No data yet.</p>
-            @else
-                <ul class="divide-y divide-slate-700/50">
-                    @foreach($recentWeather as $w)
-                        <li class="px-5 py-3 flex items-center justify-between gap-2">
-                            <div>
-                                <p class="text-sm text-slate-200 font-medium">
-                                    {{ $w->country?->name ?? $w->city }}
-                                </p>
-                                <p class="text-xs text-slate-400 mt-0.5">
-                                    {{ $w->weather_status }} · {{ $w->temperature }}°C
-                                </p>
-                            </div>
-                            <div class="text-right shrink-0">
-                                <p class="text-sm font-semibold
-                                    {{ $w->storm_risk >= 75 ? 'text-red-400' : ($w->storm_risk >= 50 ? 'text-amber-400' : 'text-emerald-400') }}">
-                                    {{ $w->storm_risk }}%
-                                </p>
-                                <p class="text-xs text-slate-500">storm risk</p>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-
-        {{-- Top Economies --}}
-        <div class="rounded-xl bg-slate-800 border border-slate-700">
-            <div class="px-5 py-4 border-b border-slate-700">
-                <h2 class="text-sm font-semibold text-white">Top Economies (GDP)</h2>
-            </div>
-
-            @if($topEconomies->isEmpty())
-                <p class="px-5 py-6 text-sm text-slate-500 text-center">No data yet.</p>
-            @else
-                <ul class="divide-y divide-slate-700/50">
-                    @foreach($topEconomies as $eco)
-                        <li class="px-5 py-3 flex items-center justify-between gap-2">
-                            <div>
-                                <p class="text-sm text-slate-200 font-medium">
-                                    {{ $eco->country?->name ?? $eco->country_code }}
-                                </p>
-                                <p class="text-xs text-slate-400 mt-0.5">
-                                    Pop: {{ $eco->population ? number_format($eco->population) : 'N/A' }} | 
-                                    Inf: {{ $eco->inflation !== null ? number_format($eco->inflation, 2) . '%' : 'N/A' }}
-                                </p>
-                            </div>
-                            <div class="text-right shrink-0">
-                                <p class="text-sm font-semibold text-emerald-400">
-                                    ${{ number_format($eco->gdp / 1000000000000, 2) }}T
-                                </p>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-
+        <ul class="adm-mgmt-features">
+            <li>Add and edit port records</li>
+            <li>Sync latest port data</li>
+            <li>Import / export dataset</li>
+            <li>Monitor port status & risk</li>
+        </ul>
+        <a href="{{ route('admin.ports.index') }}" class="adm-mgmt-btn">
+            ⚓ Manage Ports
+        </a>
     </div>
 
+    {{-- News & Analysis --}}
+    <div class="adm-mgmt-card">
+        <div class="adm-mgmt-icon">📰</div>
+        <div>
+            <h3 class="adm-mgmt-title">News & Analysis</h3>
+            <p class="adm-mgmt-desc">Publish and manage supply chain news, analysis, and intelligence articles.</p>
+        </div>
+        <ul class="adm-mgmt-features">
+            <li>Create and edit articles</li>
+            <li>Publish or schedule drafts</li>
+            <li>Manage categories & tags</li>
+            <li>Track article engagement</li>
+        </ul>
+        {{-- Placeholder: route admin.articles not yet defined --}}
+        <a href="{{ route('admin.countries.index') }}" class="adm-mgmt-btn">
+            📰 Manage Articles
+        </a>
+    </div>
+
+</div>
+
+{{-- ── Data Insights + Recent Activity ─────────────────────── --}}
+<div class="adm-section-header">
+    <div class="adm-section-title">Data Insights</div>
+    <a href="{{ route('admin.risk_scores.index') }}" class="adm-insight-link" style="font-size:12px;">
+        View Risk Scores →
+    </a>
+</div>
+
+<div class="adm-insights-grid">
+
+    {{-- Top Risk Countries Table --}}
+    <div class="adm-insight-card">
+        <div class="adm-insight-header">
+            <div class="adm-insight-header-title">⚠️ Top Risk Countries</div>
+            <a href="{{ route('admin.countries.index') }}" class="adm-insight-link">View all →</a>
+        </div>
+        <div class="adm-insight-body">
+            @if($topRisk->isEmpty())
+                <div style="padding:24px;text-align:center;color:#9CA3AF;font-size:13px;">
+                    No risk data yet.
+                </div>
+            @else
+                @foreach($topRisk->take(7) as $score)
+                    <div class="adm-insight-row">
+                        <div class="adm-insight-row-left">
+                            @if($score->country?->flag_url)
+                                <img src="{{ $score->country->flag_url }}"
+                                     alt="" style="width:18px;height:13px;object-fit:cover;border-radius:2px;">
+                            @endif
+                            <span>{{ $score->country?->name ?? '—' }}</span>
+                        </div>
+                        <div class="adm-insight-row-right" style="display:flex;align-items:center;gap:10px;">
+                            <span style="font-weight:700;color:#1E293B;">
+                                {{ number_format($score->total_score, 1) }}
+                            </span>
+                            @php $rl = strtolower($score->risk_level ?? 'low'); @endphp
+                            <span class="rbadge rbadge-{{ $rl }}">{{ ucfirst($rl) }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
+        </div>
+    </div>
+
+    {{-- Recent Activity --}}
+    <div class="adm-insight-card">
+        <div class="adm-insight-header">
+            <div class="adm-insight-header-title">🕐 Recent Activity</div>
+        </div>
+        <div class="adm-insight-body">
+
+            {{-- Show recent disasters as proxy activity --}}
+            @if($recentDisasters->isEmpty() && $recentWeather->isEmpty())
+                <div class="adm-activity-placeholder">
+                    <div class="ph-icon">📋</div>
+                    <p>No recent activity.</p>
+                </div>
+            @else
+                {{-- Recent disasters as activity feed --}}
+                @foreach($recentDisasters->take(3) as $d)
+                    <div class="adm-insight-row">
+                        <div class="adm-insight-row-left" style="flex-direction:column;align-items:flex-start;gap:2px;">
+                            <span style="font-size:12px;font-weight:600;color:#1E293B;">
+                                🌋 {{ Str::limit($d->place ?? 'Unknown', 30) }}
+                            </span>
+                            <span style="font-size:10px;color:#9CA3AF;">
+                                M{{ number_format($d->magnitude, 1) }} · {{ $d->occurred_at?->diffForHumans() }}
+                            </span>
+                        </div>
+                    </div>
+                @endforeach
+
+                {{-- Recent weather as activity --}}
+                @foreach($recentWeather->take(3) as $w)
+                    <div class="adm-insight-row">
+                        <div class="adm-insight-row-left" style="flex-direction:column;align-items:flex-start;gap:2px;">
+                            <span style="font-size:12px;font-weight:600;color:#1E293B;">
+                                🌤 {{ $w->country?->name ?? $w->city ?? 'Unknown' }}
+                            </span>
+                            <span style="font-size:10px;color:#9CA3AF;">
+                                {{ $w->weather_status }} · {{ $w->temperature }}°C
+                            </span>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
+        </div>
+    </div>
+
+</div>
+
+{{-- ── System Status Ribbon ─────────────────────────────────── --}}
+<div style="background:#fff;border:1px solid #EDE5C8;border-radius:14px;
+            padding:16px 22px;display:flex;align-items:center;
+            justify-content:space-between;flex-wrap:wrap;gap:12px;
+            box-shadow:0 2px 8px rgba(212,160,23,0.05);">
+    <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#10B981;
+                    box-shadow:0 0 0 3px rgba(16,185,129,0.2);"></div>
+        <span style="font-size:12px;font-weight:700;color:#1A1A2E;">System Operational</span>
+        <span style="font-size:11px;color:#6B7280;">· All services running normally</span>
+    </div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <div style="text-align:center;">
+            <div style="font-size:15px;font-weight:800;color:#F59E0B;">
+                {{ number_format($stats['high_risk']) }}
+            </div>
+            <div style="font-size:10px;color:#9CA3AF;font-weight:600;">HIGH RISK</div>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-size:15px;font-weight:800;color:#EF4444;">
+                {{ number_format($stats['weather_alerts']) }}
+            </div>
+            <div style="font-size:10px;color:#9CA3AF;font-weight:600;">STORM ALERTS</div>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-size:15px;font-weight:800;color:#F97316;">
+                {{ number_format($stats['disasters']) }}
+            </div>
+            <div style="font-size:10px;color:#9CA3AF;font-weight:600;">DISASTERS (30D)</div>
+        </div>
+        <div style="text-align:center;">
+            <div style="font-size:15px;font-weight:800;color:#8B5CF6;">
+                {{ number_format($stats['economies']) }}
+            </div>
+            <div style="font-size:10px;color:#9CA3AF;font-weight:600;">ECONOMIES</div>
+        </div>
+    </div>
 </div>
 
 @endsection

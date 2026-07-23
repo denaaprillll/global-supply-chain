@@ -1,867 +1,925 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en" id="htmlRoot">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DaisyRisk - Global Supply Chain Risk Intelligence</title>
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 -->
+    <link href="{{ asset('landing-page/css/bootstrap.min.css') }}" rel="stylesheet"/>
+    <!-- AOS Animate on Scroll -->
+    <link href="{{ asset('landing-page/css/aos.css') }}" rel="stylesheet"/>
+    <!-- Swiper -->
+    <link href="{{ asset('landing-page/css/swiper-bundle.min.css') }}" rel="stylesheet"/>
+    <!-- all min css -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/all.min.css') }}"/>
+    <!-- magnific CSS -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/magnific-popup.css') }}"/>
+    <!-- Style CSS -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/style.css') }}" />
+    <!-- DaisyRisk Custom Theme -->
+    <link rel="stylesheet" href="{{ asset('css/daisyrisk-landing.css') }}" />
     
     <style>
         :root {
-            --primary: #FDB022;
-            --primary-hover: #F59E0B;
-            --primary-light: #FFF8EB;
-            --text-dark: #111827;
-            --text-gray: #4B5563;
-            --text-light: #9CA3AF;
-            --bg-main: #FFFDF2;
-            --bg-white: #FFFFFF;
-            --border-color: #F3F4F6;
+            /* DaisyRisk Theme Colors */
+            --primary-yellow: #F4D03F;
+            --primary-orange: #F8B84E;
+            --primary-green: #7FB069;
+            --accent-daisy: #FEF7E0;
+            --text-dark: #2C3E50;
+            --text-navy: #34495E;
+            --text-gray: #6B7280;
+            --bg-cream: #FFFEF9;
+            --bg-light: #FDFCF9;
+            --border-light: #E8E5D8;
             
-            --success: #10B981;
-            --success-bg: #D1FAE5;
-            --danger: #EF4444;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(180deg, var(--bg-main) 0%, var(--bg-white) 100%);
-            color: var(--text-dark);
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* Navbar */
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 24px 0;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 20px;
-            font-weight: 700;
-            text-decoration: none;
-            color: var(--text-dark);
-        }
-
-        .logo span {
-            color: var(--primary);
-        }
-
-        .logo svg {
-            width: 32px;
-            height: 32px;
-            color: var(--primary);
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 32px;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: var(--text-gray);
-            font-weight: 500;
-            font-size: 14px;
-            transition: color 0.2s;
-        }
-
-        .nav-links a:hover, .nav-links a.active {
-            color: var(--text-dark);
-        }
-
-        .nav-links a.active {
-            border-bottom: 2px solid var(--primary);
-            padding-bottom: 4px;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 9999px;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border: none;
-        }
-
-        .btn svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        .btn-outline {
-            background: var(--bg-white);
-            color: var(--text-gray);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
-
-        .btn-outline:hover {
-            background: #F9FAFB;
-            color: var(--text-dark);
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: var(--text-dark);
-            box-shadow: 0 4px 6px -1px rgba(253, 176, 34, 0.2);
-            padding: 10px 24px;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 8px -1px rgba(253, 176, 34, 0.3);
-        }
-
-        /* Hero Section */
-        .hero {
-            display: flex;
-            align-items: center;
-            gap: 48px;
-            padding: 64px 0 96px;
-            flex-grow: 1;
-        }
-
-        .hero-content {
-            flex: 5;
-            position: relative;
-            z-index: 10;
-        }
-
-        .tagline {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 16px;
-            background: var(--primary-light);
-            border: 1px solid rgba(253, 176, 34, 0.2);
-            border-radius: 9999px;
-            color: #B45309;
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 32px;
-        }
-
-        .dot {
-            width: 8px;
-            height: 8px;
-            background: var(--primary);
-            border-radius: 50%;
-        }
-
-        .hero-title {
-            font-size: 56px;
-            font-weight: 800;
-            line-height: 1.1;
-            margin-bottom: 24px;
-            letter-spacing: -0.02em;
-        }
-
-        .hero-title .highlight {
-            color: var(--primary);
-        }
-
-        .hero-desc {
-            font-size: 18px;
-            color: var(--text-gray);
-            margin-bottom: 40px;
-            max-width: 480px;
-        }
-
-        .hero-actions {
-            display: flex;
-            gap: 16px;
-        }
-
-        .hero-actions .btn {
-            padding: 14px 28px;
-            font-size: 15px;
-        }
-
-        .hero-actions .btn svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        /* Mockup */
-        .hero-mockup {
-            flex: 7;
-            position: relative;
-        }
-
-        .decor-blob {
-            position: absolute;
-            width: 250px;
-            height: 250px;
-            border-radius: 50%;
-            background: var(--primary);
-            opacity: 0.15;
-            filter: blur(50px);
-            z-index: 0;
-        }
-        .decor-1 { top: -40px; right: -20px; }
-        .decor-2 { bottom: -40px; left: 40px; background: #FEF08A; opacity: 0.3;}
-
-        .mockup-window {
-            background: var(--bg-white);
-            border-radius: 16px;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1);
-            border: 1px solid var(--border-color);
-            position: relative;
-            z-index: 1;
-            transform: rotate(1deg);
-            transition: transform 0.5s ease;
-            overflow: hidden;
-        }
-
-        .mockup-window:hover {
-            transform: rotate(0deg);
-        }
-
-        .mockup-header {
-            background: #F9FAFB;
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-        }
-
-        .mockup-dots {
-            display: flex;
-            gap: 6px;
-        }
-
-        .mockup-dots span {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-        }
-        .dot-r { background: #F87171; }
-        .dot-y { background: #FBBF24; }
-        .dot-g { background: #34D399; }
-
-        .mockup-url {
-            margin: 0 auto;
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            font-size: 10px;
-            color: var(--text-light);
-            padding: 4px 64px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .mockup-url svg { width: 12px; height: 12px; }
-
-        .mockup-body {
-            padding: 24px;
-            display: flex;
-            gap: 24px;
-        }
-
-        /* Mockup inner elements */
-        .sidebar { width: 180px; flex-shrink: 0; }
-        .sidebar-logo {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .sidebar-logo span { color: var(--primary); }
-        .sidebar-logo svg { width: 18px; height: 18px; color: var(--primary); }
-
-        .menu-item {
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-gray);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 4px;
-        }
-        .menu-item svg { width: 16px; height: 16px; }
-        .menu-item.active { background: var(--primary-light); color: #B45309; }
-
-        .risk-score-widget {
-            margin-top: 32px;
-            background: #F9FAFB;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px;
-        }
-        .widget-title { font-size: 10px; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
-        .widget-value { font-size: 24px; font-weight: 700; display: flex; align-items: flex-end; gap: 4px;}
-        .widget-value span { font-size: 12px; color: var(--text-light); font-weight: 400; padding-bottom: 4px;}
-        .badge-success { background: var(--success-bg); color: var(--success); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; display: inline-block; margin-top: 4px;}
-        .chart-mock { width: 100%; height: 32px; margin-top: 8px; color: var(--success); }
-
-        .dashboard-main { flex-grow: 1; }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .stat-card {
-            background: var(--bg-white);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-        }
-        .stat-title { font-size: 10px; color: var(--text-light); margin-bottom: 4px; }
-        .stat-val { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px;}
-
-        .main-panels { display: flex; gap: 16px; }
-        .map-panel {
-            flex-grow: 1;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-        }
-        .panel-title { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
-        .map-placeholder {
-            height: 140px;
-            background: #EFF6FF;
-            border-radius: 8px;
-            position: relative;
-            overflow: hidden;
-        }
-        .map-placeholder::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            opacity: 0.3;
-            background-image: radial-gradient(#94a3b8 1px, transparent 1px);
-            background-size: 10px 10px;
-        }
-        .pulse-dot {
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            background: var(--danger);
-            border-radius: 50%;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
-            animation: pulse 2s infinite;
-        }
-        .dot-amber {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            background: var(--primary);
-            border-radius: 50%;
-            top: 30%; left: 25%;
-            box-shadow: 0 0 0 3px rgba(253, 176, 34, 0.2);
+            /* Override template colors */
+            --pur: #F8B84E;
+            --tx: #2C3E50;
+            --tx2: #6B7280;
+            --tx3: #9CA3AF;
+            --bg: #FFFFFF;
+            --bg2: #FFFEF9;
+            --bg3: #FEF7E0;
+            --sf: #FFFFFF;
+            --bd: #E8E5D8;
+            --bd2: #E8E5D8;
+            --grad: linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%);
         }
         
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFFEF9 50%, #FEF7E0 100%);
         }
-
-        .news-panel {
-            width: 180px;
-            flex-shrink: 0;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        
+        .bgrd {
+            background: linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%) !important;
+            border-color: #F4D03F !important;
+            color: #2C3E50 !important;
         }
-        .news-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .news-link { font-size: 8px; color: var(--primary); font-weight: 500; }
-        .news-item { display: flex; gap: 8px; margin-bottom: 12px; }
-        .news-img { width: 32px; height: 32px; border-radius: 4px; background: #E5E7EB; flex-shrink: 0; overflow: hidden; }
-        .news-img img { width: 100%; height: 100%; object-fit: cover; }
-        .news-tag { font-size: 7px; padding: 2px 4px; border-radius: 2px; font-weight: 700; margin-bottom: 2px; display: inline-block;}
-        .tag-eco { background: #EFF6FF; color: #2563EB; }
-        .tag-ship { background: #EEF2FF; color: #4F46E5; }
-        .news-time { font-size: 7px; color: var(--text-light); margin-left: 4px; }
-        .news-title { font-size: 9px; font-weight: 500; line-height: 1.2; }
-
-        /* Features Section */
-        .features-section {
-            padding: 80px 0;
-            text-align: center;
+        
+        .bgrd:hover {
+            background: linear-gradient(135deg, #F8B84E 0%, #F4D03F 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(244, 208, 63, 0.3);
         }
-
-        .section-title {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 40px;
+        
+        .gt {
+            background: linear-gradient(135deg, #F4D03F 0%, #F8B84E 50%, #7FB069 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
-
-        .section-icon {
-            color: var(--primary);
-            margin-bottom: 32px;
-            display: flex;
-            justify-content: center;
-        }
-        .section-icon svg { width: 24px; height: 24px; }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 48px;
-            text-align: left;
-        }
-
-        .feature-card {
-            display: flex;
-            gap: 16px;
-            align-items: flex-start;
-        }
-
-        .feature-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: var(--primary-light);
-            border: 1px solid rgba(253, 176, 34, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary);
-            flex-shrink: 0;
-        }
-        .feature-icon svg { width: 24px; height: 24px; }
-
-        .feature-content h3 {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        .feature-content p {
-            font-size: 14px;
-            color: var(--text-gray);
-            line-height: 1.6;
-        }
-
-        /* Stats Section */
-        .stats-bar {
-            margin-top: 80px;
-            background: #FFFDF2;
-            border: 1px solid rgba(253, 176, 34, 0.2);
-            border-radius: 24px;
-            padding: 40px 32px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
-        }
-
-        .stats-bg-pattern {
-            position: absolute;
-            inset: 0;
-            opacity: 0.3;
-            background-image: linear-gradient(to right, var(--primary) 1px, transparent 1px), linear-gradient(to bottom, var(--primary) 1px, transparent 1px);
-            background-size: 24px 24px;
+        
+        /* Daisy Flower Background */
+        body::before {
+            content: '🌼';
+            position: fixed;
+            font-size: 25rem;
+            opacity: 0.03;
+            top: 10%;
+            right: -10%;
             z-index: 0;
+            pointer-events: none;
+            transform: rotate(-15deg);
         }
-
-        .stat-item {
-            display: flex;
-            align-items: center;
-            gap: 20px;
+        
+        body::after {
+            content: '🌻';
+            position: fixed;
+            font-size: 20rem;
+            opacity: 0.03;
+            bottom: 5%;
+            left: -8%;
+            z-index: 0;
+            pointer-events: none;
+            transform: rotate(25deg);
+        }
+        
+        .logo-i {
+            background: linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%);
+            color: #2C3E50;
+        }
+        
+        .hbadge {
+            background: rgba(254, 247, 224, 0.8);
+            border: 1px solid rgba(248, 184, 78, 0.2);
+            color: #F8B84E;
+        }
+        
+        .bdot {
+            background: #7FB069;
+            box-shadow: 0 0 8px #7FB069;
+        }
+        
+        #landing {
             position: relative;
             z-index: 1;
-        }
-
-        .stat-icon {
-            color: var(--primary);
-        }
-        .stat-icon svg { width: 48px; height: 48px; }
-
-        .stat-info .val {
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--text-dark);
-        }
-        .stat-info .label {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-gray);
-        }
-
-        .stat-divider {
-            width: 1px;
-            height: 64px;
-            background: rgba(253, 176, 34, 0.3);
-            position: relative;
-            z-index: 1;
-        }
-
-        @media (max-width: 992px) {
-            .hero { flex-direction: column; text-align: center; }
-            .hero-desc { margin: 0 auto 40px; }
-            .hero-actions { justify-content: center; }
-            .features-grid { grid-template-columns: repeat(2, 1fr); }
-            .stats-bar { flex-direction: column; gap: 32px; align-items: flex-start; }
-            .stat-divider { width: 100%; height: 1px; }
-        }
-
-        @media (max-width: 768px) {
-            .features-grid { grid-template-columns: 1fr; }
-            .nav-links { display: none; }
-            .hero-title { font-size: 40px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Navbar -->
-        <nav class="navbar">
-            <a href="/" class="logo">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C10.8954 2 10 2.89543 10 4C10 5.10457 10.8954 6 12 6C13.1046 6 14 5.10457 14 4C14 2.89543 13.1046 2 12 2Z"/>
-                    <circle cx="12" cy="12" r="3" fill="#FDB022" stroke="white" stroke-width="1"/>
-                    <path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.071-7.071l-1.414 1.414M6.343 17.657l-1.414 1.414M17.657 17.657l1.414 1.414M6.343 6.343L4.929 4.929" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                Daisy<span>Risk</span>
-            </a>
-            <div class="nav-links">
-                <a href="#" class="active">Beranda</a>
-                <a href="#fitur">Fitur</a>
-                <a href="#tentang">Tentang Platform</a>
-                <a href="#sumber-data">Sumber Data</a>
-                <a href="#dokumentasi">Dokumentasi API</a>
-                <a href="#kontak">Kontak</a>
-            </div>
-            <div class="nav-actions">
-                <a href="/public/dashboard" class="btn btn-outline">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                    Masuk
-                </a>
-                <a href="/public/dashboard" class="btn btn-primary">
-                    Mulai Sekarang
-                </a>
+    <!-- ======================== LANDING PAGE ======================== -->
+    <div id="landing">
+        <!-- NAVBAR -->
+        <nav id="nbar" class="navbar-daisy">
+            <div class="container">
+                <div class="d-flex align-items-center justify-content-between w-100">
+                    <a href="{{ route('welcome') }}" class="d-flex align-items-center gap-2" style="font-size:1.2rem;font-weight:700;color:var(--tx);text-decoration:none">
+                        <div class="logo-i" style="font-size:1.4rem">🌼</div>
+                        <span>Daisy<span style="color:#F8B84E">Risk</span></span>
+                    </a>
+                    <div class="d-none d-lg-flex align-items-center gap-1 mx-auto">
+                        <a href="{{ route('welcome') }}" class="nav-link-daisy active">Beranda</a>
+                        <a href="{{ route('landing.about') }}" class="nav-link-daisy">Tentang Platform</a>
+                        <a href="{{ route('landing.countries') }}" class="nav-link-daisy">Countries</a>
+                        <a href="{{ route('landing.ports') }}" class="nav-link-daisy">Ports</a>
+                        <a href="#contact" class="nav-link-daisy" onclick="smoothScrollTo('contact', event)">Contact</a>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="boc d-flex align-items-center justify-content-center" id="thbtn" style="width:38px;height:38px;padding:0;border-radius:12px" aria-label="Toggle theme">
+                            <i class="fa-solid fa-sun" id="suni" style="display:none"></i>
+                            <i class="fa-solid fa-moon" id="mooni"></i>
+                        </button>
+                        <button class="boc px-3 py-2 d-none d-sm-flex align-items-center gap-1" data-bs-toggle="offcanvas" data-bs-target="#loginOffcanvas">
+                            <i class="fa-regular fa-user fa-sm"></i> Login
+                        </button>
+                        <button class="boc d-lg-none px-2 py-2" id="mbtog" style="border-radius:10px">
+                            <i class="fa-solid fa-bars" id="barIcon"></i>
+                            <i class="fa-solid fa-xmark" id="xIcon" style="display:none"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
         </nav>
-
-        <!-- Hero Section -->
-        <main class="hero">
-            <div class="hero-content">
-                <div class="tagline">
-                    <span class="dot"></span>
-                    Global Supply Chain Risk Intelligence Platform
-                </div>
-                
-                <h1 class="hero-title">
-                    Pantau Risiko.<br/>
-                    Ambil Keputusan.<br/>
-                    <span class="highlight">Amankan Rantai Pasok Global.</span>
-                </h1>
-                
-                <p class="hero-desc">
-                    DaisyRisk membantu perusahaan memantau kondisi global secara real-time, menganalisis risiko, dan mengambil keputusan yang lebih cerdas untuk rantai pasok yang lebih aman dan efisien.
-                </p>
-                
-                <div class="hero-actions">
-                    <a href="/public/dashboard" class="btn btn-primary">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                        Jelajahi Dashboard
-                    </a>
-                    <a href="#fitur" class="btn btn-outline">
-                        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-                        Lihat Cara Kerja
-                    </a>
-                </div>
+        <div id="mbmenu">
+            <a href="{{ route('welcome') }}" class="nav-link d-block py-3 border-bottom" style="border-color:var(--bd)!important">Beranda</a>
+            <a href="{{ route('landing.about') }}" class="nav-link d-block py-3 border-bottom" style="border-color:var(--bd)!important">Tentang Platform</a>
+            <a href="{{ route('landing.countries') }}" class="nav-link d-block py-3 border-bottom" style="border-color:var(--bd)!important">Countries</a>
+            <a href="{{ route('landing.ports') }}" class="nav-link d-block py-3 border-bottom" style="border-color:var(--bd)!important">Ports</a>
+            <a href="#contact" class="nav-link d-block py-3" onclick="smoothScrollTo('contact', event)">Contact</a>
+            <div class="d-flex gap-2 mt-3">
+                <button class="boc flex-fill py-2 btn" data-bs-toggle="offcanvas" data-bs-target="#loginOffcanvas">Login</button>
+                <button class="bgrd flex-fill py-2 btn" data-bs-toggle="offcanvas" data-bs-target="#loginOffcanvas" onclick="switchToRegister()">Daftar</button>
             </div>
-            
-            <div class="hero-mockup">
-                <div class="decor-blob decor-1"></div>
-                <div class="decor-blob decor-2"></div>
-                
-                <div class="mockup-window">
-                    <div class="mockup-header">
-                        <div class="mockup-dots">
-                            <span class="dot-r"></span>
-                            <span class="dot-y"></span>
-                            <span class="dot-g"></span>
-                        </div>
-                        <div class="mockup-url">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
-                            daisyrisk.app
+        </div>
+        <!-- HERO -->
+        <section id="hero">
+            <div class="aur aur-a" style="top:-80px;left:-120px"></div>
+            <div class="aur aur-b" style="top:180px;right:-180px"></div>
+            <div class="aur aur-a" style="bottom:-80px;left:45%;transform:translateX(-50%);opacity:.4"></div>
+            <div class="container position-relative" style="z-index:2">
+                <div class="text-center">
+                    <div class="afu" style="animation-delay:.05s"><span class="hbadge"><span class="bdot"></span>🌍 Real-time Supply Chain Risk Intelligence</span></div>
+                    <h1 class="h1 afu" style="animation-delay:.12s">Pantau Risiko Global<br>dengan <span class="gt">Kecerdasan AI</span></h1>
+                    <p class="mx-auto afu" style="max-width:580px;font-size:clamp(.95rem,1.8vw,1.2rem);color:var(--tx2);margin-bottom:36px;animation-delay:.2s">Lacak risiko rantai pasok di seluruh negara dan pelabuhan dengan data real-time, pemantauan cuaca, dan skor risiko cerdas – semua dalam satu platform.</p>
+                    <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap afu" style="animation-delay:.28s">
+                        <a href="{{ route('register') }}" class="bgrd btn px-4 py-3 fs-6">🚀 Mulai Gratis Sekarang</a>
+                        <a href="{{ route('user.dashboard') }}" class="boc btn px-4 py-3 fs-6"><i class="fa-solid fa-gauge-high me-2" style="color:#F8B84E"></i>Lihat Dashboard</a>
+                    </div>
+                    <div class="mt-5 afu" style="animation-delay:.4s">
+                        <p style="font-size:.71rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px">🌼 Dipercaya oleh profesional supply chain</p>
+                        <div class="d-flex align-items-center justify-content-center gap-4 flex-wrap">
+                            <span class="tlog">Logistik</span><span class="tlog">Manufaktur</span><span class="tlog">Retail</span><span class="tlog">Transportasi</span><span class="tlog">E-commerce</span>
                         </div>
                     </div>
-                    <div class="mockup-body">
-                        <div class="sidebar">
-                            <div class="sidebar-logo">
-                                <svg viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C10.8954 2 10 2.89543 10 4C10 5.10457 10.8954 6 12 6C13.1046 6 14 5.10457 14 4C14 2.89543 13.1046 2 12 2Z"/>
-                                    <circle cx="12" cy="12" r="3" fill="#FDB022"/>
-                                </svg>
-                                Daisy<span>Risk</span>
-                            </div>
-                            
-                            <div class="menu-item active">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                                Dashboard
-                            </div>
-                            <div class="menu-item">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                Country Overview
-                            </div>
-                            <div class="menu-item">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                                Risk Monitoring
-                            </div>
-                            <div class="menu-item">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
-                                Weather Monitoring
-                            </div>
-                            
-                            <div class="risk-score-widget">
-                                <div class="widget-title">Risk Score Global</div>
-                                <div class="widget-value">28 <span>/100</span></div>
-                                <div class="badge-success">LOW RISK</div>
-                                <svg class="chart-mock" fill="none" stroke="currentColor" viewBox="0 0 100 30" preserveAspectRatio="none">
-                                    <path d="M0 25 L10 20 L20 22 L30 15 L40 18 L50 10 L60 12 L70 5 L80 8 L90 2 L100 5" stroke-width="2" vector-effect="non-scaling-stroke"></path>
-                                    <path d="M0 30 L0 25 L10 20 L20 22 L30 15 L40 18 L50 10 L60 12 L70 5 L80 8 L90 2 L100 5 L100 30 Z" fill="currentColor" fill-opacity="0.1" stroke="none"></path>
-                                </svg>
-                            </div>
-                        </div>
-                        
-                        <div class="dashboard-main">
-                            <div class="stats-grid">
-                                <div class="stat-card">
-                                    <div class="stat-title">Pilih Negara</div>
-                                    <div class="stat-val">🇩🇪 Germany</div>
+                </div>
+                <div class="row justify-content-center mt-5">
+                    <div class="col-lg-11 adi">
+                        <div class="dwrap">
+                            <div class="dtbar"><span class="dd" style="background:#ff5f57"></span><span class="dd" style="background:#ffbd2e"></span><span class="dd" style="background:#28c840"></span><span class="ms-auto me-auto" style="font-size:.76rem;color:var(--tx3)">🌼 DaisyRisk Dashboard - Global Supply Chain</span></div>
+                            <div class="dgrid">
+                                <div class="dside">
+                                    <div style="font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);padding:0 10px 10px;font-weight:700">📊 Ringkasan</div>
+                                    <button class="dsi on"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
+                                    <button class="dsi"><i class="fa-solid fa-earth-americas"></i> Negara</button>
+                                    <button class="dsi"><i class="fa-solid fa-ship"></i> Pelabuhan</button>
+                                    <button class="dsi"><i class="fa-solid fa-cloud-sun"></i> Cuaca</button>
+                                    <button class="dsi"><i class="fa-solid fa-chart-line"></i> Analitik Risiko</button>
                                 </div>
-                                <div class="stat-card">
-                                    <div class="stat-title">GDP (Nominal)</div>
-                                    <div class="stat-val">$4.45 Trillion</div>
-                                </div>
-                                <div class="stat-card">
-                                    <div class="stat-title">Inflasi</div>
-                                    <div class="stat-val">2.4%</div>
-                                </div>
-                                <div class="stat-card">
-                                    <div class="stat-title">Risk Score</div>
-                                    <div class="stat-val">22 <span class="badge-success">LOW RISK</span></div>
-                                </div>
-                            </div>
-                            
-                            <div class="main-panels">
-                                <div class="map-panel">
-                                    <div class="panel-title">Global Weather Monitoring</div>
-                                    <div class="map-placeholder">
-                                        <div class="pulse-dot"></div>
-                                        <div class="dot-amber"></div>
-                                    </div>
-                                </div>
-                                
-                                <div class="news-panel">
-                                    <div class="news-header">
-                                        <div class="panel-title" style="margin:0;">News Intelligence</div>
-                                        <a href="#" class="news-link">Lihat semua</a>
-                                    </div>
-                                    
-                                    <div class="news-item">
-                                        <div class="news-img">
-                                            <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=100&h=100&fit=crop" alt="News">
-                                        </div>
-                                        <div>
-                                            <div>
-                                                <span class="news-tag tag-eco">ECONOMY</span>
-                                                <span class="news-time">2 jam lalu</span>
+                                <div class="p-3">
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700" class="gt">145</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Negara Dipantau</div>
+                                                <div style="font-size:.67rem;color:#7FB069;font-weight:600"><i class="fa-solid fa-caret-up me-1"></i>Real-time</div>
                                             </div>
-                                            <div class="news-title">Germany economic growth remains stable in Q1 2024</div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700">1,248</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Pelabuhan Aktif</div>
+                                                <div style="font-size:.67rem;color:#7FB069;font-weight:600"><i class="fa-solid fa-caret-up me-1"></i>Data Live</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700">24/7</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Pemantauan</div>
+                                                <div style="font-size:.67rem;color:#F8B84E;font-weight:600"><i class="fa-solid fa-clock me-1"></i>Selalu Aktif</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3">
+                                            <div class="stpill">
+                                                <div style="font-size:1.4rem;font-weight:700">98%</div>
+                                                <div style="font-size:.67rem;color:var(--tx3)">Akurasi</div>
+                                                <div style="font-size:.67rem;color:#7FB069;font-weight:600"><i class="fa-solid fa-check me-1"></i>Terverifikasi</div>
+                                            </div>
                                         </div>
                                     </div>
-                                    
-                                    <div class="news-item">
-                                        <div class="news-img">
-                                            <img src="https://images.unsplash.com/photo-1493934558415-9d19f0b2b4d2?w=100&h=100&fit=crop" alt="News">
-                                        </div>
-                                        <div>
-                                            <div>
-                                                <span class="news-tag tag-ship">SHIPPING</span>
-                                                <span class="news-time">5 jam lalu</span>
+                                    <div class="row g-2">
+                                        <div class="col-sm-7">
+                                            <div style="background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:14px">
+                                                <div style="font-size:.73rem;color:var(--tx3);margin-bottom:10px;font-weight:600"><i class="fa-solid fa-chart-bar me-1"></i>Tingkat Risiko – Tinjauan Global</div>
+                                                <div style="display:flex;align-items:flex-end;gap:5px;height:76px">
+                                                    <div class="bbar" style="height:35%"></div>
+                                                    <div class="bbar" style="height:52%"></div>
+                                                    <div class="bbar" style="height:45%"></div>
+                                                    <div class="bbar" style="height:68%"></div>
+                                                    <div class="bbar" style="height:53%"></div>
+                                                    <div class="bbar" style="height:75%"></div>
+                                                    <div class="bbar" style="height:58%"></div>
+                                                </div>
+                                                <div class="d-flex justify-content-between mt-2" style="font-size:.62rem;color:var(--tx3)"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
                                             </div>
-                                            <div class="news-title">Shipping rates drop slightly in major trade lanes</div>
+                                        </div>
+                                        <div class="col-sm-5">
+                                            <div style="background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:12px;height:100%;display:flex;flex-direction:column;gap:8px">
+                                                <div style="font-size:.71rem;color:var(--tx3);font-weight:600"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F8B84E;box-shadow:0 0 6px #F8B84E;margin-right:6px;animation:bpls 2s infinite"></span>🌼 Pembaruan Live</div>
+                                                <div class="cbbl cbai"><strong>Peringatan Cuaca:</strong> Badai terdeteksi di rute Pasifik</div>
+                                                <div class="cbbl cbai"><strong>Status Pelabuhan:</strong> Shanghai - Operasi normal</div>
+                                                <div style="display:flex;gap:4px;padding:8px 12px">
+                                                    <div class="tdot"></div>
+                                                    <div class="tdot" style="animation-delay:.15s"></div>
+                                                    <div class="tdot" style="animation-delay:.3s"></div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-        
-        <!-- Features Section -->
-        <section class="features-section" id="fitur">
-            <h2 class="section-title">Semua yang Anda Butuhkan dalam Satu Platform</h2>
-            <div class="section-icon">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                     <path d="M12 2C10.8954 2 10 2.89543 10 4C10 5.10457 10.8954 6 12 6C13.1046 6 14 5.10457 14 4C14 2.89543 13.1046 2 12 2Z"/>
-                     <circle cx="12" cy="12" r="3" fill="#FDB022"/>
-                </svg>
-            </div>
-            
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Pemantauan Global</h3>
-                        <p>Pantau kondisi ekonomi, cuaca, kurs, berita, dan risiko dari seluruh dunia secara real-time.</p>
-                    </div>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Risk Scoring Cerdas</h3>
-                        <p>Algoritma cerdas menghitung risiko otomatis untuk membantu pengambilan keputusan.</p>
-                    </div>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Peta Interaktif</h3>
-                        <p>Visualisasi peta cuaca dan lokasi pelabuhan global yang mudah dipahami.</p>
-                    </div>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Analitik & Visualisasi</h3>
-                        <p>Grafik interaktif untuk memahami tren dan dampak terhadap bisnis Anda.</p>
-                    </div>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Intelligence Berita</h3>
-                        <p>Dapatkan berita ekonomi, logistik, dan geopolitik yang relevan dan terupdate.</p>
-                    </div>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Watchlist</h3>
-                        <p>Simpan negara favorit dan pantau perubahannya dengan mudah.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="stats-bar">
-                <div class="stats-bg-pattern"></div>
-                <div class="stat-item">
-                    <div class="stat-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
-                    </div>
-                    <div class="stat-info">
-                        <div class="val">195+</div>
-                        <div class="label">Negara Dipantau</div>
-                    </div>
-                </div>
-                
-                <div class="stat-divider"></div>
-                
-                <div class="stat-item">
-                    <div class="stat-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="5" r="3"></circle>
-                            <line x1="12" y1="22" x2="12" y2="8"></line>
-                            <path d="M5 12H2a10 10 0 0 0 20 0h-3"></path>
-                        </svg>
-                    </div>
-                    <div class="stat-info">
-                        <div class="val">1,200+</div>
-                        <div class="label">Pelabuhan Global</div>
-                    </div>
-                </div>
-                
-                <div class="stat-divider"></div>
-                
-                <div class="stat-item">
-                    <div class="stat-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
-                    </div>
-                    <div class="stat-info">
-                        <div class="val">7+</div>
-                        <div class="label">Sumber Data Terintegrasi</div>
-                    </div>
-                </div>
-                
-                <div class="stat-divider"></div>
-                
-                <div class="stat-item">
-                    <div class="stat-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-                    </div>
-                    <div class="stat-info">
-                        <div class="val">Real-time</div>
-                        <div class="label">Pemantauan 24/7</div>
                     </div>
                 </div>
             </div>
         </section>
+        <!-- SOCIAL PROOF -->
+        <section id="proof">
+            <div class="container">
+                <div class="row g-3 align-items-center text-center">
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">145+</div>
+                        <div class="plbl">🌍 Negara Dilacak</div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">1,248+</div>
+                        <div class="plbl">⚓ Pelabuhan Aktif</div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">24/7</div>
+                        <div class="plbl">🕐 Pemantauan Real-time</div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="pnum">99.9%</div>
+                        <div class="plbl">✅ Waktu Aktif</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- FEATURES -->
+        <section id="features" class="sp" style="background:var(--bg2)">
+            <div class="container">
+                <div class="text-center mb-5 rv">
+                    <span class="slbl">🌼 Fitur Unggulan</span>
+                    <h2 class="stitle">Semua yang Anda butuhkan untuk <span class="gt">intelijen rantai pasok</span></h2>
+                    <p class="ssub mx-auto">Alat pemantauan dan penilaian risiko komprehensif untuk operasi global.</p>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4 rv">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(248,184,78,.12);color:#F8B84E"><i class="fa-solid fa-earth-americas"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">🗺️ Peta Risiko Global</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Peta interaktif menampilkan tingkat risiko real-time di berbagai negara dan pelabuhan di seluruh dunia dengan skor bertenaga AI.</p>
+                            <span class="ftag" style="background:rgba(127,176,105,.12);color:#7FB069">Data Live</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.05s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(127,176,105,.12);color:#7FB069"><i class="fa-solid fa-cloud-sun"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">🌤️ Pemantauan Cuaca</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Lacak kondisi cuaca real-time di pelabuhan dan rute pelayaran penting untuk mengantisipasi gangguan.</p>
+                            <span class="ftag" style="background:rgba(248,184,78,.12);color:#F8B84E">Real-time API</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.1s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(244,208,63,.12);color:#F4D03F"><i class="fa-solid fa-chart-line"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">📊 Analitik Risiko</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Skor risiko komprehensif berdasarkan cuaca, ekonomi, mata uang, dan faktor geopolitik.</p>
+                            <span class="ftag" style="background:rgba(127,176,105,.12);color:#7FB069">Bertenaga AI</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.15s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(248,184,78,.12);color:#F8B84E"><i class="fa-solid fa-ship"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">⚓ Intelijen Pelabuhan</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Pantau status pelabuhan, kapasitas, dan kondisi operasional di lebih dari 1.248+ pelabuhan besar secara global.</p>
+                            <span class="ftag" style="background:rgba(244,208,63,.12);color:#F4D03F">1,248+ pelabuhan</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.2s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(127,176,105,.12);color:#7FB069"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">💹 Data Ekonomi</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Lacak indikator ekonomi, tingkat inflasi, dan nilai tukar mata uang yang berdampak pada rantai pasok.</p>
+                            <span class="ftag" style="background:rgba(248,184,78,.12);color:#F8B84E">Kurs Live</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.25s">
+                        <div class="gc p-4 h-100">
+                            <div class="ftico" style="background:rgba(244,208,63,.12);color:#F4D03F"><i class="fa-solid fa-bell"></i></div>
+                            <h3 class="fs-5 fw-semibold mb-2">🔔 Sistem Peringatan</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Terima notifikasi instan tentang perubahan kritis di negara, pelabuhan, atau tingkat risiko yang dipantau.</p>
+                            <span class="ftag" style="background:rgba(127,176,105,.12);color:#7FB069">Peringatan Instan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- HOW IT WORKS -->
+        <section id="how" class="sp" style="background:var(--bg3)">
+            <div class="container">
+                <div class="text-center mb-5 rv">
+                    <span class="slbl">🌼 Cara Kerja</span>
+                    <h2 class="stitle">Mulai pemantauan dalam <span class="gt">3 langkah sederhana</span></h2>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4 rv">
+                        <div class="gc p-4 h-100 text-center">
+                            <div class="hnum" style="background:linear-gradient(135deg, #F4D03F 0%, #F8B84E 100%);color:#2C3E50">1</div>
+                            <h3 class="fs-5 fw-semibold mb-2">✍️ Buat Akun</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Daftar gratis dan dapatkan akses instan ke platform intelijen risiko global.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.1s">
+                        <div class="gc p-4 h-100 text-center">
+                            <div class="hnum" style="background:linear-gradient(135deg, #F8B84E 0%, #7FB069 100%);color:#2C3E50">2</div>
+                            <h3 class="fs-5 fw-semibold mb-2">🌍 Pilih Wilayah</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Pilih negara dan pelabuhan yang penting untuk rantai pasok Anda untuk pemantauan personal.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 rv" style="transition-delay:.2s">
+                        <div class="gc p-4 h-100 text-center">
+                            <div class="hnum" style="background:linear-gradient(135deg, #7FB069 0%, #F4D03F 100%);color:#2C3E50">3</div>
+                            <h3 class="fs-5 fw-semibold mb-2">📊 Pantau & Bertindak</h3>
+                            <p style="font-size:.875rem;color:var(--tx2)">Lacak risiko real-time, terima peringatan, dan buat keputusan berdasarkan informasi untuk melindungi operasi Anda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- INTEGRATIONS -->
+        <section id="integrations" class="sp position-relative">
+            <div class="aur aur-b" style="top:50%;right:-200px;transform:translateY(-50%)"></div>
+            <div class="container position-relative" style="z-index:1">
+                <div class="text-center mb-5 rv">
+                    <span class="slbl">Data Sources</span>
+                    <h2 class="stitle">Powered by <span class="gt">reliable data</span></h2>
+                    <p class="ssub mx-auto">We integrate with trusted global data sources for accurate, real-time intelligence.</p>
+                </div>
+                <div class="row g-3 justify-content-center rv">
+                    <div class="col-6 col-md-4">
+                        <div class="gc p-4 text-center h-100">
+                            <div style="width:52px;height:52px;border-radius:14px;background:rgba(59,130,246,.12);display:flex;align-items-center;justify-content:center;margin:0 auto 14px"><i class="fa-solid fa-cloud-sun fa-xl" style="color:#60a5fa"></i></div>
+                            <div class="fw-semibold mb-1">Open-Meteo</div>
+                            <div style="font-size:.78rem;color:var(--tx3);margin-bottom:8px">Real-time weather data API</div>
+                            <span class="ftag"><i class="fa-solid fa-check me-1"></i>Connected</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="gc p-4 text-center h-100">
+                            <div style="width:52px;height:52px;border-radius:14px;background:rgba(52,211,153,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 14px"><i class="fa-solid fa-earth-americas fa-xl" style="color:#34d399"></i></div>
+                            <div class="fw-semibold mb-1">REST Countries</div>
+                            <div style="font-size:.78rem;color:var(--tx3);margin-bottom:8px">Country data & statistics</div>
+                            <span class="ftag"><i class="fa-solid fa-check me-1"></i>Connected</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="gc p-4 text-center h-100">
+                            <div style="width:52px;height:52px;border-radius:14px;background:rgba(245,158,11,.12);display:flex;align-items-center;justify-content:center;margin:0 auto 14px"><i class="fa-solid fa-money-bill-wave fa-xl" style="color:#fbbf24"></i></div>
+                            <div class="fw-semibold mb-1">Exchange Rate API</div>
+                            <div style="font-size:.78rem;color:var(--tx3);margin-bottom:8px">Live currency exchange rates</div>
+                            <span class="ftag"><i class="fa-solid fa-check me-1"></i>Connected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+       
+        <!-- CONTACT -->
+        <section id="contact">
+            <div class="container">
+
+                {{-- Section Header --}}
+                <div class="text-center mb-5" data-aos="fade-up" data-aos-duration="700">
+                    <div class="contact-badge">🌼 Hubungi Kami</div>
+                    <h2 class="contact-title">Mari Terhubung dengan<br><span class="gt">Tim DaisyRisk</span></h2>
+                    <p class="contact-desc mx-auto">Kami siap membantu Anda mengenai platform DaisyRisk, data supply chain global, integrasi API, kerja sama penelitian, maupun pertanyaan teknis lainnya.</p>
+                </div>
+
+                <div class="row g-4 align-items-start">
+
+                    {{-- LEFT COLUMN: Info Cards --}}
+                    <div class="col-lg-5 col-md-5">
+                        <div class="contact-info-cards">
+
+                            {{-- Card 1: Email --}}
+                            <div class="contact-info-card" data-aos="fade-up" data-aos-duration="700" data-aos-delay="0">
+                                <div class="contact-info-icon">📧</div>
+                                <div class="contact-info-content">
+                                    <div class="contact-info-label">Email</div>
+                                    <div class="contact-info-value">support@daisyrisk.com</div>
+                                    <div class="contact-info-sub">Respon maksimal 24 jam</div>
+                                </div>
+                            </div>
+
+                            {{-- Card 2: Telepon --}}
+                            <div class="contact-info-card" data-aos="fade-up" data-aos-duration="700" data-aos-delay="80">
+                                <div class="contact-info-icon">📞</div>
+                                <div class="contact-info-content">
+                                    <div class="contact-info-label">Telepon</div>
+                                    <div class="contact-info-value">+62 812-3456-7890</div>
+                                    <div class="contact-info-sub">Jam kerja: 08.00 – 17.00 WIB</div>
+                                </div>
+                            </div>
+
+                            {{-- Card 3: Alamat --}}
+                            <div class="contact-info-card" data-aos="fade-up" data-aos-duration="700" data-aos-delay="160">
+                                <div class="contact-info-icon">📍</div>
+                                <div class="contact-info-content">
+                                    <div class="contact-info-label">Alamat</div>
+                                    <div class="contact-info-value">Laboratorium Sistem Informasi</div>
+                                    <div class="contact-info-sub">Universitas ...<br>Indonesia</div>
+                                </div>
+                            </div>
+
+                            {{-- Card 4: Website --}}
+                            <div class="contact-info-card" data-aos="fade-up" data-aos-duration="700" data-aos-delay="240">
+                                <div class="contact-info-icon">🌐</div>
+                                <div class="contact-info-content">
+                                    <div class="contact-info-label">Website</div>
+                                    <div class="contact-info-value">www.daisyrisk.com</div>
+                                </div>
+                            </div>
+
+                            {{-- Card 5: Jam Operasional --}}
+                            <div class="contact-info-card" data-aos="fade-up" data-aos-duration="700" data-aos-delay="320">
+                                <div class="contact-info-icon">🕒</div>
+                                <div class="contact-info-content">
+                                    <div class="contact-info-label">Jam Operasional</div>
+                                    <div class="contact-info-value">Senin – Jumat</div>
+                                    <div class="contact-info-sub">08.00 – 17.00 WIB</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        {{-- Social Media --}}
+                        <div class="contact-social-wrap mt-3" data-aos="fade-up" data-aos-duration="700" data-aos-delay="400">
+                            <div class="contact-social-label">Temukan kami di</div>
+                            <div class="contact-social-links">
+                                <a href="https://github.com" target="_blank" rel="noopener" class="contact-social-link" aria-label="GitHub" title="GitHub">
+                                    <i class="fa-brands fa-github"></i>
+                                </a>
+                                <a href="https://linkedin.com" target="_blank" rel="noopener" class="contact-social-link" aria-label="LinkedIn" title="LinkedIn">
+                                    <i class="fa-brands fa-linkedin-in"></i>
+                                </a>
+                                <a href="https://instagram.com" target="_blank" rel="noopener" class="contact-social-link" aria-label="Instagram" title="Instagram">
+                                    <i class="fa-brands fa-instagram"></i>
+                                </a>
+                                <a href="mailto:support@daisyrisk.com" class="contact-social-link" aria-label="Email" title="Email">
+                                    <i class="fa-regular fa-envelope"></i>
+                                </a>
+                                <a href="https://wa.me/6281234567890" target="_blank" rel="noopener" class="contact-social-link" aria-label="WhatsApp" title="WhatsApp">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- RIGHT COLUMN: Contact Form --}}
+                    <div class="col-lg-7 col-md-7">
+                        <div class="contact-form-card" data-aos="fade-up" data-aos-duration="700" data-aos-delay="100">
+
+                            <h3 class="contact-form-title">✉️ Kirim Pesan</h3>
+                            <p class="contact-form-subtitle">Silakan isi formulir berikut dan kami akan segera menghubungi Anda.</p>
+
+                            {{-- Success flash message --}}
+                            @if(session('success'))
+                                <div class="contact-success-alert" role="alert" id="contactSuccessAlert">
+                                    <div class="contact-success-icon">
+                                        <i class="fa-solid fa-check"></i>
+                                    </div>
+                                    <div class="contact-success-text">
+                                        <strong>Pesan Terkirim! 🌼</strong>
+                                        <p>{{ session('success') }}</p>
+                                    </div>
+                                </div>
+                            @endif
+
+                            <form action="{{ route('landing.contact.store') }}" method="POST" id="contactForm" novalidate>
+                                @csrf
+
+                                {{-- Row 1: Nama & Email --}}
+                                <div class="cf-row">
+                                    <div class="cf-group">
+                                        <label for="contact_name" class="cf-label">
+                                            Nama Lengkap <span class="cf-required">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="contact_name"
+                                            name="name"
+                                            class="cf-input @error('name') is-invalid @enderror"
+                                            placeholder="John Doe"
+                                            value="{{ old('name') }}"
+                                            required
+                                            aria-required="true"
+                                        >
+                                        @error('name')
+                                            <div class="cf-error"><i class="fa-solid fa-circle-exclamation fa-xs"></i> {{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="cf-group">
+                                        <label for="contact_email" class="cf-label">
+                                            Email <span class="cf-required">*</span>
+                                        </label>
+                                        <input
+                                            type="email"
+                                            id="contact_email"
+                                            name="email"
+                                            class="cf-input @error('email') is-invalid @enderror"
+                                            placeholder="nama@perusahaan.com"
+                                            value="{{ old('email') }}"
+                                            required
+                                            aria-required="true"
+                                        >
+                                        @error('email')
+                                            <div class="cf-error"><i class="fa-solid fa-circle-exclamation fa-xs"></i> {{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                {{-- Row 2: Perusahaan & Kategori --}}
+                                <div class="cf-row">
+                                    <div class="cf-group">
+                                        <label for="contact_company" class="cf-label">Perusahaan / Institusi</label>
+                                        <input
+                                            type="text"
+                                            id="contact_company"
+                                            name="company"
+                                            class="cf-input @error('company') is-invalid @enderror"
+                                            placeholder="Nama perusahaan (opsional)"
+                                            value="{{ old('company') }}"
+                                        >
+                                        @error('company')
+                                            <div class="cf-error"><i class="fa-solid fa-circle-exclamation fa-xs"></i> {{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="cf-group">
+                                        <label for="contact_category" class="cf-label">
+                                            Kategori <span class="cf-required">*</span>
+                                        </label>
+                                        <select
+                                            id="contact_category"
+                                            name="category"
+                                            class="cf-select @error('category') is-invalid @enderror"
+                                            required
+                                            aria-required="true"
+                                        >
+                                            <option value="" disabled {{ old('category') ? '' : 'selected' }}>Pilih kategori...</option>
+                                            <option value="platform"  {{ old('category') == 'platform'  ? 'selected' : '' }}>Pertanyaan Platform</option>
+                                            <option value="api"       {{ old('category') == 'api'       ? 'selected' : '' }}>Integrasi API</option>
+                                            <option value="data"      {{ old('category') == 'data'      ? 'selected' : '' }}>Data Supply Chain</option>
+                                            <option value="kerjasama" {{ old('category') == 'kerjasama' ? 'selected' : '' }}>Kerja Sama</option>
+                                            <option value="bug"       {{ old('category') == 'bug'       ? 'selected' : '' }}>Bug Report</option>
+                                            <option value="saran"     {{ old('category') == 'saran'     ? 'selected' : '' }}>Saran</option>
+                                            <option value="lainnya"   {{ old('category') == 'lainnya'   ? 'selected' : '' }}>Lainnya</option>
+                                        </select>
+                                        @error('category')
+                                            <div class="cf-error"><i class="fa-solid fa-circle-exclamation fa-xs"></i> {{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                {{-- Subjek --}}
+                                <div class="cf-group">
+                                    <label for="contact_subject" class="cf-label">
+                                        Subjek <span class="cf-required">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="contact_subject"
+                                        name="subject"
+                                        class="cf-input @error('subject') is-invalid @enderror"
+                                        placeholder="Tulis subjek pesan Anda"
+                                        value="{{ old('subject') }}"
+                                        required
+                                        aria-required="true"
+                                    >
+                                    @error('subject')
+                                        <div class="cf-error"><i class="fa-solid fa-circle-exclamation fa-xs"></i> {{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                {{-- Pesan --}}
+                                <div class="cf-group">
+                                    <label for="contact_message" class="cf-label">
+                                        Pesan <span class="cf-required">*</span>
+                                    </label>
+                                    <textarea
+                                        id="contact_message"
+                                        name="message"
+                                        class="cf-textarea @error('message') is-invalid @enderror"
+                                        placeholder="Jelaskan kebutuhan atau pertanyaan Anda secara detail."
+                                        required
+                                        aria-required="true"
+                                    >{{ old('message') }}</textarea>
+                                    @error('message')
+                                        <div class="cf-error"><i class="fa-solid fa-circle-exclamation fa-xs"></i> {{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                {{-- Submit Button --}}
+                                <button type="submit" class="contact-submit-btn" id="contactSubmitBtn">
+                                    <i class="fa-regular fa-envelope"></i>
+                                    Kirim Pesan
+                                </button>
+
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+        <!-- FOOTER -->
+        <footer id="foot">
+            <div class="container">
+                <div class="row g-5 mb-5">
+                    <div class="col-lg-4">
+                        <a class="d-flex align-items-center gap-2 mb-3" href="{{ route('welcome') }}" style="font-size:1.15rem;font-weight:700;color:var(--tx)">
+                            <div class="logo-i" style="font-size:1.2rem">🌼</div>
+                            Daisy<span style="color:#F8B84E">Risk</span>
+                        </a>
+                        <p style="font-size:.875rem;color:var(--tx3);line-height:1.65;max-width:280px">Platform intelijen risiko rantai pasok real-time untuk operasi global.</p>
+                    </div>
+                    <div class="col-6 col-md-2 fcol">
+                        <h5>Produk</h5>
+                        <a href="#features">Fitur</a>
+                        <a href="{{ route('user.dashboard') }}">Dashboard</a>
+                        <a href="{{ route('landing.countries') }}">Negara</a>
+                        <a href="{{ route('landing.ports') }}">Pelabuhan</a>
+                    </div>
+                    <div class="col-6 col-md-2 fcol">
+                        <h5>Perusahaan</h5>
+                        <a href="{{ route('landing.about') }}">Tentang</a>
+                        <a href="#contact" onclick="smoothScrollTo('contact', event)">Kontak</a>
+                    </div>
+                    <div class="col-6 col-md-2 fcol">
+                        <h5>Akun</h5>
+                        <a href="{{ route('login') }}">Masuk</a>
+                        <a href="{{ route('register') }}">Daftar</a>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pt-4" style="border-top:1px solid var(--bd)">
+                    <p style="font-size:.8rem;color:var(--tx3);margin:0">© {{ date('Y') }} DaisyRisk - Global Supply Chain Risk Intelligence. Semua hak dilindungi.</p>
+                </div>
+            </div>
+        </footer>
     </div>
+    <!-- /landing -->
+    
+    <!-- ======================== LOGIN/REGISTER OFFCANVAS ======================== -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="loginOffcanvas" style="width:420px">
+        <div class="offcanvas-header" style="border-bottom:1px solid var(--bd);padding:20px 24px">
+            <div class="d-flex align-items-center gap-2">
+                <div class="logo-i" style="width:32px;height:32px;font-size:1rem">🌼</div>
+                <h5 class="offcanvas-title mb-0" style="font-weight:700">DaisyRisk</h5>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-4">
+            <div class="tab-switch mb-4">
+                <button class="tab-sw-btn active" id="tabLogin" onclick="switchTab('login')">Login</button>
+                <button class="tab-sw-btn" id="tabRegister" onclick="switchTab('register')">Daftar</button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="fLogin">
+                <form action="{{ route('login') }}" method="POST">
+                    @csrf
+                    <label class="olbl"><i class="fa-regular fa-envelope me-1"></i>Email</label>
+                    <input class="oinp" type="email" name="email" placeholder="nama@perusahaan.com" required>
+                    
+                    <label class="olbl mt-3"><i class="fa-solid fa-lock me-1"></i>Password</label>
+                    <input class="oinp" type="password" name="password" placeholder="********" required>
+                    
+                    <div class="text-end mb-3 mt-2">
+                        <a href="#" style="font-size:.8rem;color:#F8B84E;text-decoration:none">Lupa password?</a>
+                    </div>
+                    
+                    <button type="submit" class="bgrd btn w-100 py-3 fw-semibold fs-6">
+                        🌼 Masuk <i class="fa-solid fa-arrow-right ms-1 fa-sm"></i>
+                    </button>
+                </form>
+                
+                <div class="odiv">atau lanjutkan dengan</div>
+                
+                <button class="oauth" onclick="alert('Google OAuth belum dikonfigurasi')">
+                    <i class="fa-brands fa-google me-2"></i>Lanjutkan dengan Google
+                </button>
+                
+                <p class="text-center mt-4" style="font-size:.82rem;color:var(--tx3)">
+                    Belum punya akun? <a href="#" style="color:#F8B84E;text-decoration:none" onclick="switchTab('register');return false">Daftar gratis</a>
+                </p>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="fRegister" style="display:none">
+                <form action="{{ route('register') }}" method="POST">
+                    @csrf
+                    <label class="olbl"><i class="fa-regular fa-user me-1"></i>Nama Lengkap</label>
+                    <input class="oinp" type="text" name="name" placeholder="John Doe" required>
+                    
+                    <label class="olbl mt-3"><i class="fa-regular fa-envelope me-1"></i>Email Kerja</label>
+                    <input class="oinp" type="email" name="email" placeholder="nama@perusahaan.com" required>
+                    
+                    <label class="olbl mt-3"><i class="fa-solid fa-lock me-1"></i>Password</label>
+                    <input class="oinp" type="password" name="password" placeholder="Min. 8 karakter" required>
+                    
+                    <label class="olbl mt-3"><i class="fa-solid fa-lock me-1"></i>Konfirmasi Password</label>
+                    <input class="oinp" type="password" name="password_confirmation" placeholder="Ulangi password" required>
+                    
+                    <button type="submit" class="bgrd btn w-100 py-3 fw-semibold fs-6 mt-4">
+                        🚀 Buat Akun Gratis <i class="fa-solid fa-arrow-right ms-1 fa-sm"></i>
+                    </button>
+                </form>
+                
+                <div class="odiv">atau daftar dengan</div>
+                
+                <button class="oauth" onclick="alert('Google OAuth belum dikonfigurasi')">
+                    <i class="fa-brands fa-google me-2"></i>Lanjutkan dengan Google
+                </button>
+                
+                <p class="text-center mt-3" style="font-size:.76rem;color:var(--tx3)">
+                    Dengan mendaftar, Anda menyetujui <a href="#" style="color:#F8B84E;text-decoration:none">Syarat & Ketentuan</a> kami
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ======================== SCRIPTS ======================== -->
+    <!-- jQuery -->
+    <script src="{{ asset('landing-page/js/jquery-3.7.1.min.js') }}"></script>
+    <!-- Bootstrap 5 -->
+    <script src="{{ asset('landing-page/js/bootstrap.bundle.min.js') }}"></script>
+    <!-- AOS -->
+    <script src="{{ asset('landing-page/js/aos.js') }}"></script>
+    <!-- Chart.js -->
+    <script src="{{ asset('landing-page/js/chart.umd.min.js') }}"></script>
+    <!-- Magnific Popup -->
+    <script src="{{ asset('landing-page/js/jquery.magnific-popup.min.js') }}"></script>
+    <!-- Main js -->
+    <script src="{{ asset('landing-page/js/main.js') }}"></script>
+    
+    <script>
+        // Navbar sticky & blur effect
+        const navbar = document.getElementById('nbar');
+        let lastScroll = 0;
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+            
+            lastScroll = currentScroll;
+        });
+        
+        // Active menu on scroll
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link-daisy');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Tab switching
+        function switchTab(tab) {
+            const loginTab = document.getElementById('tabLogin');
+            const registerTab = document.getElementById('tabRegister');
+            const loginForm = document.getElementById('fLogin');
+            const registerForm = document.getElementById('fRegister');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+            } else {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.style.display = 'block';
+                loginForm.style.display = 'none';
+            }
+        }
+        
+        function switchToRegister() {
+            switchTab('register');
+        }
+
+        // ---- Smooth Scroll to Contact Section ----
+        function smoothScrollTo(id, event) {
+            event.preventDefault();
+            const target = document.getElementById(id);
+            if (!target) return;
+            const navbarHeight = document.getElementById('nbar').offsetHeight || 72;
+            const top = target.getBoundingClientRect().top + window.pageYOffset - navbarHeight - 16;
+            window.scrollTo({ top: top, behavior: 'smooth' });
+
+            // Close mobile menu if open
+            const mbMenu = document.getElementById('mbmenu');
+            if (mbMenu && mbMenu.classList.contains('show')) {
+                mbMenu.classList.remove('show');
+                document.getElementById('barIcon') && (document.getElementById('barIcon').style.display = '');
+                document.getElementById('xIcon') && (document.getElementById('xIcon').style.display = 'none');
+            }
+        }
+
+        // ---- Button Ripple Effect ----
+        const submitBtn = document.getElementById('contactSubmitBtn');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function (e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('btn-ripple');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top  = (e.clientY - rect.top  - size / 2) + 'px';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 700);
+            });
+        }
+
+        // ---- Auto scroll to contact section if validation errors exist ----
+        @if($errors->any())
+            document.addEventListener('DOMContentLoaded', function () {
+                const contactSection = document.getElementById('contact');
+                if (contactSection) {
+                    setTimeout(function () {
+                        const navH = document.getElementById('nbar').offsetHeight || 72;
+                        const top = contactSection.getBoundingClientRect().top + window.pageYOffset - navH - 16;
+                        window.scrollTo({ top: top, behavior: 'smooth' });
+                    }, 200);
+                }
+            });
+        @endif
+
+        // ---- Auto scroll to contact section if success flash exists ----
+        @if(session('success'))
+            document.addEventListener('DOMContentLoaded', function () {
+                const contactSection = document.getElementById('contact');
+                if (contactSection) {
+                    setTimeout(function () {
+                        const navH = document.getElementById('nbar').offsetHeight || 72;
+                        const top = contactSection.getBoundingClientRect().top + window.pageYOffset - navH - 16;
+                        window.scrollTo({ top: top, behavior: 'smooth' });
+                    }, 200);
+                }
+            });
+        @endif
+    </script>
 </body>
 </html>

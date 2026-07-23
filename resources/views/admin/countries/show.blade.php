@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', $country->name . ' — Global Supply Chain')
 @section('page_title', $country->name)

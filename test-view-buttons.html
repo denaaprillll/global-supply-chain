@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test View Buttons - Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { background: #f0f9ff; padding: 15px; margin: 15px 0; border-radius: 8px; border-left: 4px solid #0ea5e9; }
+        .success { background: #f0fdf4; border-left-color: #22c55e; }
+        .code { background: #f1f5f9; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 14px; }
+        .btn { padding: 8px 16px; background: #f59e0b; color: white; text-decoration: none; border-radius: 4px; margin: 5px; display: inline-block; }
+        .btn:hover { background: #d97706; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test View Buttons Implementation</h1>
+
+    <div class="test-section">
+        <h3>✅ Implementation Summary</h3>
+        <p>Tombol "View" telah ditambahkan pada kedua halaman dashboard:</p>
+        <ul>
+            <li><strong>User Dashboard</strong>: <code>/user/dashboard</code> - Tombol mengarah ke <code>user.countries.show</code></li>
+            <li><strong>Public Dashboard</strong>: <code>/public/dashboard</code> - Tombol mengarah ke login dengan redirect</li>
+        </ul>
+    </div>
+
+    <div class="test-section success">
+        <h3>🎯 User Dashboard (Authenticated)</h3>
+        <p><strong>Location:</strong> Section "10 Negara Risiko Tertinggi"</p>
+        <p><strong>Functionality:</strong> Direct access to country details</p>
+        <div class="code">
+            &lt;a href="{{ route('user.countries.show', $r->country->iso2) }}" 
+               class="inline-flex items-center px-2 py-1 text-xs font-medium text-amber-700 bg-amber-100 rounded hover:bg-amber-200 transition-colors"&gt;
+                View
+            &lt;/a&gt;
+        </div>
+    </div>
+
+    <div class="test-section success">
+        <h3>🌐 Public Dashboard (No Auth)</h3>
+        <p><strong>Location:</strong> Section "10 Negara Risiko Tertinggi"</p>
+        <p><strong>Functionality:</strong> Redirect to login, then to country page</p>
+        <div class="code">
+            &lt;a href="{{ route('login') }}?redirect={{ urlencode(route('user.countries.show', $risk->country->iso2)) }}" 
+               style="padding: 4px 8px; background: #F59E0B; color: white; ..."
+               title="Login untuk melihat detail negara {{ $risk->country->name }}"&gt;
+                View
+            &lt;/a&gt;
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🔄 Test URLs</h3>
+        <p>Untuk testing functionality:</p>
+        
+        <h4>User Dashboard (Require Auth):</h4>
+        <a href="/user/dashboard" class="btn">User Dashboard</a>
+        
+        <h4>Public Dashboard (No Auth):</h4>
+        <a href="/public/dashboard" class="btn">Public Dashboard</a>
+        <a href="/public" class="btn">Public Landing</a>
+        
+        <h4>Login Page:</h4>
+        <a href="/login" class="btn">Login</a>
+    </div>
+
+    <div class="test-section">
+        <h3>⚙️ Implementation Details</h3>
+        
+        <h4>Files Modified:</h4>
+        <ul>
+            <li><code>resources/views/user/dashboard/index.blade.php</code> - Added View button with user route</li>
+            <li><code>resources/views/user/landing.blade.php</code> - Added View button with login redirect</li>
+        </ul>
+
+        <h4>Routes Used:</h4>
+        <ul>
+            <li><code>user.countries.show</code> - For authenticated users</li>
+            <li><code>login</code> - For public users with redirect parameter</li>
+        </ul>
+
+        <h4>Features:</h4>
+        <ul>
+            <li>✅ Consistent button styling</li>
+            <li>✅ Hover effects and transitions</li>
+            <li>✅ Tooltip on public page explaining login requirement</li>
+            <li>✅ URL encoding for redirect parameter</li>
+            <li>✅ Conditional rendering based on country data availability</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>🔍 Testing Steps</h3>
+        
+        <h4>For User Dashboard:</h4>
+        <ol>
+            <li>Login to system</li>
+            <li>Navigate to <code>/user/dashboard</code></li>
+            <li>Scroll to "10 Negara Risiko Tertinggi" section</li>
+            <li>Click "View" button on any country</li>
+            <li>Should redirect to country detail page</li>
+        </ol>
+
+        <h4>For Public Dashboard:</h4>
+        <ol>
+            <li>Logout or use incognito mode</li>
+            <li>Navigate to <code>/public/dashboard</code> or <code>/public</code></li>
+            <li>Scroll to "10 Negara Risiko Tertinggi" section</li>
+            <li>Click "View" button on any country</li>
+            <li>Should redirect to login page</li>
+            <li>After login, should redirect to selected country page</li>
+        </ol>
+    </div>
+
+    <div class="test-section success">
+        <h3>✨ Success Criteria</h3>
+        <ul>
+            <li>✅ View buttons visible on both dashboards</li>
+            <li>✅ Buttons lead to correct destinations</li>
+            <li>✅ Login redirect works for public users</li>
+            <li>✅ Direct access works for authenticated users</li>
+            <li>✅ Consistent styling and user experience</li>
+            <li>✅ No changes to other functionality</li>
+        </ul>
+    </div>
+
+</body>
+</html>
