@@ -48,7 +48,7 @@
             <p class="text-slate-400 mb-3">{{ $user->email }}</p>
             
             <!-- Status Badge -->
-            @if($user->email_verified_at)
+            @if($user->status === 'active')
                 <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-900 text-green-300 rounded-full text-sm font-medium mb-4">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -77,9 +77,9 @@
                     @csrf
                     @method('PATCH')
                     <button type="submit" 
-                            class="w-full px-4 py-2 {{ $user->email_verified_at ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700' }} text-white text-sm font-medium rounded-lg transition-colors"
+                            class="w-full px-4 py-2 {{ $user->status === 'active' ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700' }} text-white text-sm font-medium rounded-lg transition-colors"
                             onclick="return confirm('Apakah Anda yakin ingin mengubah status user ini?')">
-                        {{ $user->email_verified_at ? 'Nonaktifkan' : 'Aktifkan' }} User
+                        {{ $user->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }} User
                     </button>
                 </form>
                 
@@ -190,10 +190,10 @@
                             <div class="bg-slate-800 rounded-lg p-4">
                                 <label class="block text-sm font-medium text-slate-400 mb-1">Status Akun</label>
                                 <p class="text-white">
-                                    @if($user->email_verified_at)
-                                        <span class="text-green-400">✓ Terverifikasi</span>
+                                    @if($user->status === 'active')
+                                        <span class="text-green-400">✓ Aktif</span>
                                     @else
-                                        <span class="text-red-400">✗ Belum Terverifikasi</span>
+                                        <span class="text-red-400">✗ Tidak Aktif</span>
                                     @endif
                                 </p>
                             </div>
@@ -238,7 +238,7 @@
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <p class="text-green-100 text-sm">Status</p>
-                                        <p class="text-lg font-bold">{{ $user->email_verified_at ? 'Aktif' : 'Tidak Aktif' }}</p>
+                                        <p class="text-lg font-bold">{{ $user->status === 'active' ? 'Aktif' : 'Tidak Aktif' }}</p>
                                     </div>
                                     <svg class="w-8 h-8 text-green-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>

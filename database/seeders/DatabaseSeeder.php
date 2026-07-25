@@ -18,6 +18,10 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             RiskWeightSeeder::class,
+            ContactMessageSeeder::class,
+            // ActivityLogSeeder::class, // Dinonaktifkan — activity_logs diisi realtime oleh ActivityLogService
+            ApiLogSeeder::class,
+            ArticleSeeder::class,
         ]);
     }
 }

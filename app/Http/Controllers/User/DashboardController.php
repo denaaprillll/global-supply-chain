@@ -19,13 +19,7 @@ class DashboardController extends Controller
         ];
 
         // Top 10 highest-risk countries
-        $topRisk = \App\Models\RiskScore::with('country')
-            ->whereIn('id', function ($q) {
-                $q->selectRaw('MAX(id)')->from('risk_scores')->groupBy('country_id');
-            })
-            ->orderByDesc('total_score')
-            ->limit(10)
-            ->get();
+        $topRisk = app(\App\Services\RiskScoreService::class)->getTopRiskCountries(10);
 
         // All countries with risk scores for map
         $countriesData = \App\Models\RiskScore::with('country')

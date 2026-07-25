@@ -15,16 +15,19 @@ class NewsService
      * Sync supply-chain news from GNews API.
      * Uses small, focused queries to avoid timeouts.
      *
-     * @return int Number of articles saved.
+     * @return array News sync metrics.
      */
-    public function sync(): int
+    public function sync(): array
     {
         $url    = config('services.gnews.url');
         $apiKey = config('services.gnews.key', '');
 
         if (empty($apiKey)) {
             Log::warning('NewsService: GNEWS_API_KEY is not set — skipping sync.');
-            return 0;
+            return [
+                'new_count' => 0,
+                'duplicate_count' => 0,
+            ];
         }
 
         // Pre-load all country names once to avoid N+1 in detectCountry()
@@ -47,7 +50,8 @@ class NewsService
         ];
 
         $allArticles = [];
-        $savedCount = 0;
+        $newCount = 0;
+        $duplicateCount = 0;
 
         foreach ($keywords as $keyword) {
             Log::info("NewsService: Fetching articles for keyword: {$keyword}");
@@ -85,14 +89,23 @@ class NewsService
 
         // Save articles with filtering
         foreach ($uniqueArticles as $article) {
+            $articleUrl = $article['url'] ?? null;
+            if ($articleUrl && News::where('url', $articleUrl)->exists()) {
+                $duplicateCount++;
+                continue;
+            }
+
             if ($this->saveArticleWithFiltering($article, $countryMap)) {
-                $savedCount++;
+                $newCount++;
             }
         }
 
-        Log::info("NewsService: Successfully saved {$savedCount} articles after filtering");
+        Log::info("NewsService: Successfully saved {$newCount} new articles after filtering, {$duplicateCount} skipped as duplicates.");
 
-        return $savedCount;
+        return [
+            'new_count' => $newCount,
+            'duplicate_count' => $duplicateCount,
+        ];
     }
 
     /**

@@ -36,12 +36,14 @@ class LoginController extends Controller
             $user = Auth::user();
             
             // Check if user has admin role (case-insensitive)
-            if ($user->role && strtolower($user->role->role_name) === 'admin') {
-                return redirect()->intended('/admin/dashboard');
+            if ($user->role && str_contains(strtolower($user->role->role_name), 'admin')) {
+                \App\Services\ActivityLogService::login($user);
+                return redirect('/admin/dashboard');
             }
             
             // User role goes to user dashboard
-            return redirect()->intended('/user/dashboard');
+            \App\Services\ActivityLogService::login($user);
+            return redirect('/dashboard');
         }
 
         // If login fails
@@ -55,6 +57,11 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
+        $user = Auth::user();
+        if ($user) {
+            \App\Services\ActivityLogService::logout($user);
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

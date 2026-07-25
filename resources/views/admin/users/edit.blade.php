@@ -154,7 +154,7 @@
 
         <!-- Active Status -->
         <div class="flex items-center">
-            <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $user->email_verified_at ? 1 : 0) ? 'checked' : '' }}
+            <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $user->status === 'active' ? 1 : 0) ? 'checked' : '' }}
                    class="w-4 h-4 text-blue-600 bg-slate-800 border-slate-700 rounded focus:ring-blue-500 focus:ring-2">
             <label for="is_active" class="ml-2 text-sm text-slate-300">
                 User aktif (dapat login)

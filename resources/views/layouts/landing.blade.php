@@ -1,23 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" id="htmlRoot">
 <head>
-
-<meta charset="UTF-8">
-
-<title>DaisyRisk</title>
-
-<link rel="stylesheet" href="{{ asset('css/style.css') }}">
-<link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'DaisyRisk - Global Supply Chain Risk Intelligence')</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3 -->
+    <link href="{{ asset('landing-page/css/bootstrap.min.css') }}" rel="stylesheet"/>
+    <!-- AOS Animate on Scroll -->
+    <link href="{{ asset('landing-page/css/aos.css') }}" rel="stylesheet"/>
+    <!-- Swiper -->
+    <link href="{{ asset('landing-page/css/swiper-bundle.min.css') }}" rel="stylesheet"/>
+    <!-- All min css -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/all.min.css') }}"/>
+    <!-- Magnific CSS -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/magnific-popup.css') }}"/>
+    <!-- Main Style CSS -->
+    <link rel="stylesheet" href="{{ asset('landing-page/css/style.css') }}" />
+    
+    <!-- Custom DaisyRisk Styles -->
+    <link rel="stylesheet" href="{{ asset('css/daisyrisk-landing.css') }}" />
+    
+    @stack('styles')
 </head>
-
 <body>
-
-@yield('content')
-
-<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/main.js') }}"></script>
-
+    @yield('content')
+    
+    <!-- Scripts -->
+    <!-- jQuery -->
+    <script src="{{ asset('landing-page/js/jquery-3.7.1.min.js') }}"></script>
+    <!-- Bootstrap 5 -->
+    <script src="{{ asset('landing-page/js/bootstrap.bundle.min.js') }}"></script>
+    <!-- AOS -->
+    <script src="{{ asset('landing-page/js/aos.js') }}"></script>
+    <!-- Chart.js -->
+    <script src="{{ asset('landing-page/js/chart.umd.min.js') }}"></script>
+    <!-- Magnific Popup -->
+    <script src="{{ asset('landing-page/js/jquery.magnific-popup.min.js') }}"></script>
+    <!-- Main js -->
+    <script src="{{ asset('landing-page/js/main.js') }}"></script>
+    
+    @stack('scripts')
 </body>
 </html>

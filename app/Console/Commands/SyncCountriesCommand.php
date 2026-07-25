@@ -115,7 +115,8 @@ class SyncCountriesCommand extends Command
         // ── Step 9: News ─────────────────────────────────────────
         if ($runAll || $this->option('news')) {
             $this->step('Syncing news articles', function () {
-                $count = $this->newsService->sync();
+                $syncResult = $this->newsService->sync();
+                $count = is_array($syncResult) ? ($syncResult['new_count'] ?? 0) : $syncResult;
                 $this->line("  → {$count} articles saved.");
             });
         }

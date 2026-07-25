@@ -71,12 +71,64 @@ Route::post('/register', [RegisterController::class, 'register']);
 
 /*
 |--------------------------------------------------------------------------
+| Global Dashboard Redirector
+|--------------------------------------------------------------------------
+*/
+Route::get('/dashboard', function () {
+    $user = auth()->user();
+    if ($user && $user->role && str_contains(strtolower($user->role->role_name), 'admin')) {
+        return redirect('/admin/dashboard');
+    }
+    return redirect('/user/dashboard');
+})->middleware('auth')->name('dashboard');
+
+/*
+|--------------------------------------------------------------------------
 | Admin routes
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role.admin'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/dashboard/clear-cache', [DashboardController::class, 'clearCache'])->name('dashboard.clear-cache');
+    
+    // Test dashboard components
+    Route::get('/dashboard/test', function() {
+        try {
+            // Test basic statistics
+            $stats = \App\Models\ContactMessage::selectRaw('
+                COUNT(*) as total_messages,
+                COUNT(CASE WHEN status = "new" THEN 1 END) as unread,
+                COUNT(CASE WHEN status = "replied" THEN 1 END) as replied,
+                COUNT(CASE WHEN DATE(created_at) = CURDATE() THEN 1 END) as today
+            ')->first();
+            
+            $articles = \App\Models\Article::where('status', 'published')
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get(['id', 'title', 'created_at']);
+                
+            $activities = \App\Models\ActivityLog::with(['user:id,name'])
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get(['id', 'user_id', 'action', 'description', 'created_at']);
+                
+            return response()->json([
+                'status' => 'success',
+                'message_stats' => $stats,
+                'articles_count' => $articles->count(),
+                'activities_count' => $activities->count(),
+                'sample_article' => $articles->first(),
+                'sample_activity' => $activities->first()
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ], 500);
+        }
+    })->name('dashboard.test');
 
     // User Management
     Route::get('/users',                     [UserController::class, 'index'])->name('users.index');
@@ -92,6 +144,9 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
 
     // Article Analysis (News Management)
     Route::get('/articles',                  [\App\Http\Controllers\Admin\ArticleController::class, 'index'])->name('articles.index');
+    Route::get('/articles/export',           [\App\Http\Controllers\Admin\ArticleController::class, 'export'])->name('articles.export');
+    Route::post('/articles/bulk-action',     [\App\Http\Controllers\Admin\ArticleController::class, 'bulkAction'])->name('articles.bulk-action');
+    Route::get('/articles/analysis-progress', [\App\Http\Controllers\Admin\ArticleController::class, 'getAnalysisProgress'])->name('articles.analysis-progress');
     Route::get('/articles/{article}',        [\App\Http\Controllers\Admin\ArticleController::class, 'show'])->name('articles.show');
     Route::post('/articles/{article}/analyze', [\App\Http\Controllers\Admin\ArticleController::class, 'analyze'])->name('articles.analyze');
     Route::post('/articles/analyze-all',     [\App\Http\Controllers\Admin\ArticleController::class, 'analyzeAll'])->name('articles.analyze-all');
@@ -123,6 +178,36 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/risk-scores',            [RiskScoreController::class, 'index'])->name('risk_scores.index');
     Route::get('/risk-scores/{country}',  [RiskScoreController::class, 'show'])->name('risk_scores.show');
     Route::post('/risk-scores/{country}/recalculate', [RiskScoreController::class, 'recalculate'])->name('risk_scores.recalculate');
+
+    // Contact Messages
+    Route::get('/contact-messages',                    [\App\Http\Controllers\Admin\ContactMessageController::class, 'index'])->name('contact-messages.index');
+    Route::get('/contact-messages/{contactMessage}',   [\App\Http\Controllers\Admin\ContactMessageController::class, 'show'])->name('contact-messages.show');
+    Route::post('/contact-messages/{contactMessage}/reply', [\App\Http\Controllers\Admin\ContactMessageController::class, 'reply'])->name('contact-messages.reply');
+    Route::post('/contact-messages/{contactMessage}/mark-read', [\App\Http\Controllers\Admin\ContactMessageController::class, 'markAsReadAjax'])->name('contact-messages.mark-read-ajax');
+    Route::patch('/contact-messages/{contactMessage}/read', [\App\Http\Controllers\Admin\ContactMessageController::class, 'markAsRead'])->name('contact-messages.mark-read');
+    Route::patch('/contact-messages/{contactMessage}/replied', [\App\Http\Controllers\Admin\ContactMessageController::class, 'markAsReplied'])->name('contact-messages.mark-replied');
+    Route::delete('/contact-messages/{contactMessage}', [\App\Http\Controllers\Admin\ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
+    Route::post('/contact-messages/bulk',              [\App\Http\Controllers\Admin\ContactMessageController::class, 'bulkAction'])->name('contact-messages.bulk');
+
+    // API Logs
+    Route::get('/api-logs',                           [\App\Http\Controllers\Admin\ApiLogController::class, 'index'])->name('api-logs.index');
+    Route::get('/api-logs/{apiLog}',                  [\App\Http\Controllers\Admin\ApiLogController::class, 'show'])->name('api-logs.show');
+    Route::delete('/api-logs/clear-old',              [\App\Http\Controllers\Admin\ApiLogController::class, 'clearOld'])->name('api-logs.clear-old');
+
+    // Activity Logs
+    Route::get('/activity-logs',                      [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('/activity-logs/{activityLog}',        [\App\Http\Controllers\Admin\ActivityLogController::class, 'show'])->name('activity-logs.show');
+    Route::delete('/activity-logs/clear-old',         [\App\Http\Controllers\Admin\ActivityLogController::class, 'clearOld'])->name('activity-logs.clear-old');
+
+    // Settings
+    Route::get('/settings',                           [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('settings.index');
+    Route::put('/settings',                           [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
+    Route::put('/settings/api',                       [\App\Http\Controllers\Admin\SettingsController::class, 'updateApi'])->name('settings.update-api');
+    Route::post('/settings/clear-cache/{type}',       [\App\Http\Controllers\Admin\SettingsController::class, 'clearCache'])->name('settings.clear-cache');
+    Route::get('/settings/export-data',               [\App\Http\Controllers\Admin\SettingsController::class, 'exportData'])->name('settings.export-data');
+    Route::post('/settings/backup-database',          [\App\Http\Controllers\Admin\SettingsController::class, 'backupDatabase'])->name('settings.backup-database');
+    Route::post('/settings/toggle-maintenance',       [\App\Http\Controllers\Admin\SettingsController::class, 'toggleMaintenance'])->name('settings.toggle-maintenance');
+    Route::get('/settings/test-database',             [\App\Http\Controllers\Admin\SettingsController::class, 'testDatabase'])->name('settings.test-database');
 });
 
 /*
@@ -139,7 +224,7 @@ Route::get('/test-country', function (\App\Services\CountryService $s) {
 | User Dashboard Routes (Require Authentication)
 |--------------------------------------------------------------------------
 */
-Route::prefix('user')->name('user.')->middleware('auth')->group(function () {
+Route::prefix('user')->name('user.')->middleware(['auth', 'role.user'])->group(function () {
 
     Route::get('/dashboard',               [\App\Http\Controllers\User\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/risk-map-test', function() {
@@ -204,7 +289,7 @@ Route::prefix('user')->name('user.')->middleware('auth')->group(function () {
 | Backward Compatibility Routes (public.* with auth - kecuali dashboard)
 |--------------------------------------------------------------------------
 */
-Route::prefix('public')->name('public.')->middleware('auth')->group(function () {
+Route::prefix('public')->name('public.')->middleware(['auth', 'role.user'])->group(function () {
 
     Route::get('/countries',               [\App\Http\Controllers\User\CountryController::class, 'index'])->name('countries.index');
     Route::get('/countries/{iso2}',        [\App\Http\Controllers\User\CountryController::class, 'show'])->name('countries.show');

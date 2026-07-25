@@ -124,11 +124,13 @@ a {
   border-radius: 12px;
   transition: 0.25s;
   cursor: pointer;
+  text-decoration: none !important;
 }
 .bgrd:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
   color: #fff;
+  text-decoration: none !important;
 }
 .boc {
   background: transparent;

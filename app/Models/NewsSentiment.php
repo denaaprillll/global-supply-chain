@@ -17,7 +17,9 @@ class NewsSentiment extends Model
         'positive_words',
         'negative_words',
         'total_words',
-        'analyzed_words'
+        'analyzed_words',
+        'confidence',
+        'analyzed_at'
     ];
 
     protected $casts = [

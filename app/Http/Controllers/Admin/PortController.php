@@ -63,10 +63,14 @@ class PortController extends Controller
         try {
             $count = $this->portService->sync();
 
+            \App\Services\ActivityLogService::syncPorts($count);
+
             return redirect()
                 ->route('admin.ports.index')
                 ->with('success', "Sync complete — {$count} ports imported/updated.");
         } catch (\Throwable $e) {
+            \App\Services\ActivityLogService::syncPortsFailed($e->getMessage());
+
             return redirect()
                 ->route('admin.ports.index')
                 ->with('error', 'Sync failed: ' . $e->getMessage());

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\News;
 use App\Models\PositiveWord;
 use App\Models\NegativeWord;
 use App\Models\NewsSentiment;
@@ -102,6 +103,12 @@ class SentimentAnalysisService
         $text = $title . ' ' . ($content ?: '');
         $analysis = $this->analyzeSentiment($text);
         
+        $confidence = match ($analysis['sentiment']) {
+            'positive' => (int) round($analysis['percentages']['positive']),
+            'negative' => (int) round($analysis['percentages']['negative']),
+            default => (int) round($analysis['percentages']['neutral']),
+        };
+
         // Save to database
         NewsSentiment::updateOrCreate(
             ['news_id' => $newsId],
@@ -115,9 +122,19 @@ class SentimentAnalysisService
                 'positive_words' => json_encode($analysis['matches']['positive']),
                 'negative_words' => json_encode($analysis['matches']['negative']),
                 'total_words' => $analysis['word_count'],
-                'analyzed_words' => $analysis['analyzed_words']
+                'analyzed_words' => $analysis['analyzed_words'],
+                'confidence' => $confidence,
+                'analyzed_at' => now(),
             ]
         );
+
+        // Update main news table sentiment
+        $news = News::find($newsId);
+        if ($news) {
+            $news->update([
+                'sentiment' => ucfirst($analysis['sentiment'] ?? 'neutral')
+            ]);
+        }
         
         return $analysis;
     }

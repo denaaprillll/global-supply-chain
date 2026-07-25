@@ -37,11 +37,11 @@ class UserController extends Controller
             $query->where('role_id', $role);
         }
         
-        // Filter by status (active/inactive based on email_verified_at)
+        // Filter by status (active/inactive based on users.status column)
         if ($status === 'active') {
-            $query->whereNotNull('email_verified_at');
+            $query->where('status', 'active');
         } elseif ($status === 'inactive') {
-            $query->whereNull('email_verified_at');
+            $query->where('status', 'inactive');
         }
         
         $users = $query->orderBy('created_at', 'desc')->paginate(15);
@@ -91,6 +91,7 @@ class UserController extends Controller
             'role_id' => $request->role_id,
             'company_name' => $request->company_name,
             'phone' => $request->phone,
+            'status' => $request->boolean('is_active') ? 'active' : 'inactive',
             'email_verified_at' => $request->boolean('is_active') ? now() : null,
         ];
 
@@ -100,7 +101,9 @@ class UserController extends Controller
             $userData['profile_photo'] = $path;
         }
 
-        User::create($userData);
+        $user = User::create($userData);
+
+        \App\Services\ActivityLogService::createUser($user);
 
         return redirect()->route('admin.users.index')
                         ->with('success', 'User berhasil dibuat.');
@@ -120,7 +123,7 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        $request->validate([
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|min:6|confirmed',
@@ -129,7 +132,31 @@ class UserController extends Controller
             'phone' => 'nullable|string|max:20',
             'profile_photo' => 'nullable|image|max:2048',
             'is_active' => 'boolean'
-        ]);
+        ];
+        
+        // Prevent changing role of current admin user to non-admin
+        if ($user->id === auth()->id()) {
+            $newRole = Role::find($request->role_id);
+            if ($newRole && $newRole->name !== 'Administrator') {
+                return redirect()->route('admin.users.edit', $user)
+                               ->with('error', 'Tidak dapat mengubah role Administrator sendiri.');
+            }
+        }
+        
+        // Prevent changing the last Administrator to non-admin role
+        if ($user->role && $user->role->name === 'Administrator') {
+            $adminCount = User::whereHas('role', function($q) { 
+                $q->where('role_name', 'Administrator'); 
+            })->count();
+            
+            $newRole = Role::find($request->role_id);
+            if ($adminCount <= 1 && $newRole && $newRole->name !== 'Administrator') {
+                return redirect()->route('admin.users.edit', $user)
+                               ->with('error', 'Tidak dapat mengubah role Administrator terakhir dalam sistem.');
+            }
+        }
+
+        $request->validate($rules);
 
         $userData = [
             'name' => $request->name,
@@ -137,6 +164,7 @@ class UserController extends Controller
             'role_id' => $request->role_id,
             'company_name' => $request->company_name,
             'phone' => $request->phone,
+            'status' => $request->boolean('is_active') ? 'active' : 'inactive',
             'email_verified_at' => $request->boolean('is_active') ? now() : null,
         ];
 
@@ -156,7 +184,18 @@ class UserController extends Controller
             $userData['profile_photo'] = $path;
         }
 
+        $oldData = $user->only(['name', 'email', 'role_id', 'company_name', 'phone', 'email_verified_at']);
+
         $user->update($userData);
+
+        $newData = $user->only(['name', 'email', 'role_id', 'company_name', 'phone', 'email_verified_at']);
+        $changes = [];
+        foreach ($newData as $key => $val) {
+            if ($oldData[$key] != $val) {
+                $changes[$key] = ['old' => $oldData[$key], 'new' => $val];
+            }
+        }
+        \App\Services\ActivityLogService::updateUser($user, $changes);
 
         return redirect()->route('admin.users.index')
                         ->with('success', 'User berhasil diupdate.');
@@ -172,11 +211,25 @@ class UserController extends Controller
             return redirect()->route('admin.users.index')
                            ->with('error', 'Tidak dapat menghapus akun sendiri.');
         }
+        
+        // Prevent deleting the last Administrator
+        if ($user->role && $user->role->name === 'Administrator') {
+            $adminCount = User::whereHas('role', function($q) { 
+                $q->where('role_name', 'Administrator'); 
+            })->count();
+            
+            if ($adminCount <= 1) {
+                return redirect()->route('admin.users.index')
+                               ->with('error', 'Tidak dapat menghapus Administrator terakhir dalam sistem.');
+            }
+        }
 
         // Delete profile photo if exists
         if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
             Storage::disk('public')->delete($user->profile_photo);
         }
+
+        \App\Services\ActivityLogService::deleteUser($user);
 
         $user->delete();
 
@@ -189,11 +242,34 @@ class UserController extends Controller
      */
     public function toggleStatus(User $user)
     {
+        // Prevent deactivating current admin user
+        if ($user->id === auth()->id()) {
+            return redirect()->route('admin.users.index')
+                           ->with('error', 'Tidak dapat menonaktifkan akun sendiri.');
+        }
+        
+        // Prevent deactivating the last Administrator
+        $isAdmin = $user->role && str_contains(strtolower($user->role->role_name), 'admin');
+        if ($user->status === 'active' && $isAdmin) {
+            $activeAdminCount = User::where('status', 'active')
+                                  ->whereHas('role', function($q) { 
+                                      $q->where('role_name', 'Admin'); 
+                                  })->count();
+            
+            if ($activeAdminCount <= 1) {
+                return redirect()->route('admin.users.index')
+                               ->with('error', 'Tidak dapat menonaktifkan Administrator terakhir yang aktif.');
+            }
+        }
+
+        $newStatus = $user->status === 'active' ? 'inactive' : 'active';
         $user->update([
-            'email_verified_at' => $user->email_verified_at ? null : now()
+            'status' => $newStatus
         ]);
 
-        $status = $user->email_verified_at ? 'diaktifkan' : 'dinonaktifkan';
+        \App\Services\ActivityLogService::toggleUserStatus($user, $newStatus === 'active');
+
+        $status = $newStatus === 'active' ? 'diaktifkan' : 'dinonaktifkan';
         
         return redirect()->route('admin.users.index')
                         ->with('success', "User berhasil {$status}.");
@@ -211,6 +287,8 @@ class UserController extends Controller
         $user->update([
             'password' => Hash::make($request->new_password)
         ]);
+
+        \App\Services\ActivityLogService::resetUserPassword($user);
 
         return redirect()->route('admin.users.show', $user)
                         ->with('success', 'Password berhasil direset.');

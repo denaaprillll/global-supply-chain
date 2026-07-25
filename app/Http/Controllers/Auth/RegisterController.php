@@ -60,6 +60,8 @@ class RegisterController extends Controller
             'status'       => 'active',
         ]);
 
+        \App\Services\ActivityLogService::register($user);
+
         // Redirect to login with success message
         return redirect()->route('login')->with('success', 'Akun berhasil dibuat! Silakan login.');
     }

@@ -57,6 +57,8 @@ class RiskScoreService
 
         Log::info("RiskScoreService: scored {$count} countries.");
 
+        \App\Services\ActivityLogService::generateRiskScores($count);
+
         return $count;
     }
 
@@ -324,7 +326,22 @@ class RiskScoreService
         };
     }
 
-    // ─── Weight Loader ────────────────────────────────────────────
+    /**
+     * Get the top highest-risk countries based on their latest risk scores.
+     *
+     * @param int $limit
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getTopRiskCountries(int $limit = 10)
+    {
+        return RiskScore::with('country')
+            ->whereIn('id', function ($q) {
+                $q->selectRaw('MAX(id)')->from('risk_scores')->groupBy('country_id');
+            })
+            ->orderByDesc('total_score')
+            ->limit($limit)
+            ->get();
+    }
 
     /**
      * Load active weights from the database once; fall back to defaults
